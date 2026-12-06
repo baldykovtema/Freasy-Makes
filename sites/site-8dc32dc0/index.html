@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0d1c">
+<title>Шпион на борту — онлайн и с ботами</title>
+<meta name="description" content="Шпион на борту: космическая игра на вычисление предателя. Делай задания, найди шпиона и выгони его голосованием. Играй онлайн с друзьями или с ботами.">
+<style>
+  :root { --bg:#0b0d1c; --panel:#171a30; --line:#ffffff1f; --text:#f3f2ff; --muted:#9a98b8; --acc:#6ee7ff; --acc2:#ffcf4a; --red:#ff5a66; --green:#4be08a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 600 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .scr { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: radial-gradient(1200px 700px at 70% 10%, #24245a66, transparent), #070814e6; overflow: auto; }
+  .scr.soft { background: #070814b8; }
+  .box { width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 24px; box-shadow: 0 30px 90px #0009; }
+  .box.wide { width: min(820px, 100%); }
+  h1 { margin: 0 0 4px; font-size: clamp(34px, 7vw, 54px); line-height: 1; letter-spacing: -.04em; font-weight: 900; }
+  h1 span { background: linear-gradient(90deg, var(--acc), #b98cff 60%, var(--red)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -.03em; font-weight: 900; }
+  p { margin: 8px 0; color: #cfcde6; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 18px; margin-top: 10px; border-radius: 16px; border: 1px solid var(--line); background: #ffffff0d; font-weight: 800; font-size: 16px; transition: transform .08s, background .15s; }
+  .btn:hover { background: #ffffff18; }
+  .btn:active { transform: scale(.98); }
+  .btn.main { background: linear-gradient(135deg, #43c6ff, #8b6cff); border: 0; color: #0b0d1c; box-shadow: 0 10px 30px #6c8cff55; }
+  .btn.red { background: linear-gradient(135deg, #ff6b6b, #e5484d); border: 0; color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row > * { flex: 1; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input[type=text] { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #0d0f22; color: var(--text); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; }
+  input[type=text]:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .colors { display: flex; flex-wrap: wrap; gap: 8px; }
+  .colors button { width: 38px; height: 38px; border-radius: 12px; border: 3px solid transparent; }
+  .colors button.on { border-color: #fff; box-shadow: 0 0 0 3px #ffffff33; }
+  .colors button:disabled { opacity: .2; cursor: default; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg button { flex: 1; min-width: 44px; padding: 10px 0; border-radius: 12px; border: 1px solid var(--line); background: #ffffff0a; font-weight: 800; }
+  .seg button.on { background: var(--acc); color: #0b0d1c; border-color: transparent; }
+  .seg button:disabled { opacity: .35; cursor: default; }
+  .list { margin-top: 10px; display: grid; gap: 8px; max-height: 300px; overflow: auto; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #ffffff08; border: 1px solid var(--line); }
+  .item b { flex: 1; }
+  .item small { color: var(--muted); }
+  .dot { width: 14px; height: 14px; border-radius: 5px; flex: none; }
+  .code { font-size: 40px; font-weight: 900; letter-spacing: .25em; color: var(--acc2); text-align: center; margin: 4px 0 2px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .center { text-align: center; }
+  .help li { margin: 6px 0; color: #cfcde6; }
+  .help b { color: var(--text); }
+  .err { color: var(--red); min-height: 20px; font-size: 14px; margin-top: 8px; }
+  .ok { color: var(--green); }
+  @media (hover: none) { #keys { display: none; } #tasks { font-size: 12px; } }
+  @media (max-width: 560px) { #roomTag { display: none; } #tl { width: min(230px, 62vw); } }
+  #tasks.fold div:not(.h) { display: none; }
+  #tasks .h { cursor: pointer; }
+  #tasks .h::after { content: ' ▾'; opacity: .6; }
+  #tasks.fold .h::after { content: ' ▸'; }
+  #tl { pointer-events: auto; }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+  #hud button { pointer-events: auto; }
+  #tl { position: absolute; left: 12px; top: 12px; width: min(290px, 60vw); }
+  #bar { position: relative; height: 26px; border-radius: 10px; background: #0d0f22cc; border: 1px solid var(--line); overflow: hidden; }
+  #bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #2fbf71, var(--green)); transition: width .3s; }
+  #bar span { position: relative; display: block; padding: 3px 10px; font-size: 13px; font-weight: 800; text-shadow: 0 1px 2px #000; }
+  #tasks { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #0d0f22c4; border: 1px solid var(--line); font-size: 13px; }
+  #tasks div { padding: 1px 0; }
+  #tasks .d { color: var(--green); text-decoration: line-through; opacity: .7; }
+  #tasks .h { font-weight: 900; margin-bottom: 4px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  #tr { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; align-items: center; }
+  #roomTag { padding: 7px 12px; border-radius: 12px; background: #0d0f22c4; border: 1px solid var(--line); font-size: 13px; font-weight: 800; }
+  .round { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #0d0f22d0; font-size: 18px; display: grid; place-items: center; }
+  #acts { position: absolute; right: 14px; bottom: 16px; display: flex; gap: 12px; align-items: flex-end; }
+  #acts button { position: relative; width: 84px; height: 84px; border-radius: 24px; border: 2px solid #ffffff30; background: #151833e0; font-size: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  #acts button b { font-size: 11px; font-weight: 900; letter-spacing: .02em; }
+  #acts button:disabled { opacity: .3; cursor: default; }
+  #acts button i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 30px; font-weight: 900; background: #000a; border-radius: 22px; }
+  #acts button i:empty { display: none; }
+  #bKill { border-color: #ff5a6680 !important; }
+  #bUse.hot, #bReport.hot { border-color: var(--acc2); box-shadow: 0 0 22px #ffcf4a66; }
+  #keys { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--muted); background: #0d0f22b0; padding: 6px 10px; border-radius: 10px; }
+  #toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); padding: 12px 18px; border-radius: 14px; background: #0d0f22ee; border: 1px solid var(--line); font-weight: 800; text-align: center; max-width: 90vw; transition: opacity .3s; opacity: 0; }
+  #toast.on { opacity: 1; }
+
+  /* role reveal / eject */
+  .reveal { text-align: center; }
+  .reveal .big { font-size: clamp(40px, 9vw, 72px); font-weight: 900; letter-spacing: -.03em; line-height: 1; margin: 10px 0; }
+  .reveal .spy { color: var(--red); text-shadow: 0 0 40px #ff5a6688; }
+  .reveal .crew { color: var(--acc); text-shadow: 0 0 40px #6ee7ff66; }
+  .reveal canvas, .face { position: static; width: 120px; height: 120px; display: inline-block; }
+
+  /* meeting */
+  #sMeet .box { width: min(860px, 100%); }
+  .mhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .timer { font-size: 22px; font-weight: 900; color: var(--acc2); }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 680px) { .mgrid { grid-template-columns: 1fr; } }
+  .voters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vp { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 14px; background: #ffffff08; border: 1px solid var(--line); text-align: left; min-height: 48px; }
+  .vp:not(:disabled):hover { background: #ffffff16; border-color: var(--acc); }
+  .vp.dead { opacity: .35; }
+  .vp.me { border-color: #ffffff55; }
+  .vp.sel { border-color: var(--acc2); background: #ffcf4a1a; }
+  .vp b { flex: 1; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vp em { font-style: normal; font-size: 11px; color: var(--green); }
+  .vp .cnt { font-weight: 900; color: var(--acc2); }
+  .chat { height: 250px; overflow: auto; padding: 10px; border-radius: 14px; background: #0d0f22; border: 1px solid var(--line); font-size: 14px; display: flex; flex-direction: column; gap: 6px; user-select: text; -webkit-user-select: text; }
+  .chat div b { margin-right: 4px; }
+  .chat .sys { color: var(--muted); font-size: 12px; }
+  .chatin { display: flex; gap: 8px; margin-top: 8px; }
+  .chatin button { flex: none; padding: 0 16px; border-radius: 14px; border: 0; background: var(--acc); color: #0b0d1c; font-weight: 900; }
+
+  /* tasks */
+  #sTask .box { width: min(420px, 100%); text-align: center; }
+  .tgame { margin: 14px auto 4px; }
+  .nums { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; justify-content: center; }
+  .nums button { height: 72px; border-radius: 16px; border: 1px solid var(--line); background: #22264a; font-size: 26px; font-weight: 900; }
+  .nums button.ok { background: #2fbf71; color: #08200f; }
+  .nums.bad button { background: #6a2030; }
+  .hold { width: 150px; height: 150px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #7ef0ff, #2a8bd8); color: #06203a; font-size: 18px; font-weight: 900; box-shadow: 0 10px 40px #2a8bd866; touch-action: none; }
+  .hold.on { transform: scale(.95); filter: brightness(1.15); }
+  .pbar { height: 16px; border-radius: 10px; background: #0d0f22; border: 1px solid var(--line); overflow: hidden; margin-top: 16px; }
+  .pbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2fbf71, #4be08a); }
+  .align { position: relative; height: 70px; border-radius: 14px; background: #0d0f22; border: 1px solid var(--line); margin-bottom: 14px; overflow: hidden; }
+  .align .tg { position: absolute; top: 0; bottom: 0; width: 18px; margin-left: -9px; background: #4be08a44; border-left: 2px solid var(--green); border-right: 2px solid var(--green); }
+  .align .cur { position: absolute; top: 8px; bottom: 8px; width: 4px; margin-left: -2px; background: var(--acc2); border-radius: 2px; box-shadow: 0 0 14px var(--acc2); }
+  input[type=range] { width: 100%; accent-color: var(--acc2); height: 30px; }
+  .wires { touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <div id="tl">
+    <div id="bar"><i></i><span>Задания экипажа</span></div>
+    <div id="tasks"></div>
+  </div>
+  <div id="tr"><span id="roomTag">Столовая</span><button class="round" id="bSound" type="button" aria-label="Звук">🔊</button><button class="round" id="bPause" type="button" aria-label="Меню">☰</button></div>
+  <div id="acts">
+    <button id="bReport" type="button" disabled>📢<b>Сообщить</b></button>
+    <button id="bKill" type="button" disabled hidden>⚡<b>Отключить</b><i></i></button>
+    <button id="bUse" type="button" disabled>✋<b>Действие</b></button>
+  </div>
+  <div id="keys">WASD / стрелки — ходить · E — действие · R — сообщить · Q — отключить</div>
+  <div id="toast"></div>
+</div>
+
+<!-- Главное меню -->
+<div class="scr" id="sMenu">
+  <div class="box">
+    <div class="center"><canvas class="face" id="menuFace" width="240" height="240"></canvas></div>
+    <h1 class="center"><span>Шпион на борту</span></h1>
+    <p class="sub center">Космическая станция, экипаж роботов и шпион среди них. Делай задания, ищи предателя и выгоняй его голосованием!</p>
+    <label class="f" for="inName">Твоё имя</label>
+    <input type="text" id="inName" maxlength="14" autocomplete="off">
+    <label class="f">Цвет робота</label>
+    <div class="colors" id="colorPick"></div>
+    <button class="btn main" id="goBots" type="button">🤖 Играть с ботами</button>
+    <button class="btn" id="goOnline" type="button">🌐 Онлайн с друзьями</button>
+    <button class="btn" id="goHelp" type="button">📖 Как играть</button>
+  </div>
+</div>
+
+<!-- Игра с ботами -->
+<div class="scr" id="sBots" hidden>
+  <div class="box">
+    <h2>🤖 Игра с ботами</h2>
+    <p class="sub">Ты и экипаж ботов. Боты делают задания, замечают тела, спорят на собраниях и голосуют.</p>
+    <label class="f">Сколько всего роботов на станции</label>
+    <div class="seg" id="segTotal"></div>
+    <label class="f">Сколько шпионов</label>
+    <div class="seg" id="segSpies"></div>
+    <label class="f">Твоя роль</label>
+    <div class="seg" id="segRole"><button type="button" data-v="rand" class="on">Случайно</button><button type="button" data-v="crew">Экипаж</button><button type="button" data-v="spy">Шпион</button></div>
+    <button class="btn main" id="startBots" type="button">🚀 Начать</button>
+    <button class="btn" data-back type="button">← Назад</button>
+  </div>
+</div>
+
+<!-- Онлайн -->
+<div class="scr" id="sOnline" hidden>
+  <div class="box">
+    <h2>🌐 Онлайн</h2>
+    <p class="sub">Создай комнату и позови друзей — им нужно открыть эту же игру и войти по коду. Свободные места займут боты.</p>
+    <button class="btn main" id="createRoom" type="button">➕ Создать комнату</button>
+    <label class="f" for="inCode">Войти по коду</label>
+    <div class="row"><input type="text" id="inCode" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase"><button class="btn" id="joinCode" type="button" style="margin:0;flex:0 0 120px">Войти</button></div>
+    <label class="f">Открытые комнаты</label>
+    <div class="list" id="rooms"><div class="muted">Ищем комнаты…</div></div>
+    <div class="err" id="onErr"></div>
+    <button class="btn" data-back type="button">← Назад</button>
+  </div>
+</div>
+
+<!-- Лобби -->
+<div class="scr" id="sLobby" hidden>
+  <div class="box">
+    <h2 class="center">Комната</h2>
+    <div class="code" id="lbCode">----</div>
+    <p class="muted center">Скажи друзьям этот код: «Онлайн с друзьями» → «Войти по коду»</p>
+    <div class="list" id="lbPlayers"></div>
+    <div id="lbHost">
+      <label class="f">Всего роботов (остальных добавят боты)</label>
+      <div class="seg" id="lbTotal"></div>
+      <label class="f">Шпионов</label>
+      <div class="seg" id="lbSpies"></div>
+      <button class="btn main" id="lbStart" type="button">🚀 Начать игру</button>
+    </div>
+    <p class="center muted" id="lbWait" hidden>Ждём, когда хозяин комнаты начнёт игру…</p>
+    <div class="err" id="lbErr"></div>
+    <button class="btn" id="lbLeave" type="button">← Выйти из комнаты</button>
+  </div>
+</div>
+
+<!-- Как играть -->
+<div class="scr" id="sHelp" hidden>
+  <div class="box">
+    <h2>📖 Как играть</h2>
+    <ul class="help">
+      <li><b>Экипаж</b> чинит станцию: подойди к пульту с жёлтым «!» и нажми <b>Действие</b> (E). Задания — мини-игры: провода, кнопки по порядку, удержание, настройка.</li>
+      <li>Зелёная полоса вверху — общий прогресс. Выполните все задания — экипаж победил.</li>
+      <li><b>Шпион</b> притворяется своим и <b>отключает</b> роботов (Q), когда рядом никого нет. Перезарядка — около 20 секунд.</li>
+      <li>Нашёл отключённого робота — жми <b>Сообщить</b> (R). Или созови <b>экстренное собрание</b> красной кнопкой в Столовой (одна на игру).</li>
+      <li>На собрании пишите в чат, кого подозреваете, и голосуйте. Боты читают чат: напиши «красный подозрительный» — и они задумаются.</li>
+      <li>Отключённые роботы становятся <b>призраками</b>: проходят сквозь стены и могут доделать задания.</li>
+      <li>Шпионы побеждают, если их столько же, сколько членов экипажа. Экипаж — если выгнал всех шпионов.</li>
+      <li>Управление: WASD или стрелки, на телефоне — веди пальцем по экрану.</li>
+    </ul>
+    <button class="btn" data-back type="button">← Назад</button>
+  </div>
+</div>
+
+<!-- Роль -->
+<div class="scr" id="sIntro" hidden>
+  <div class="box reveal">
+    <canvas class="face" id="introFace" width="240" height="240"></canvas>
+    <div class="muted">Твоя роль</div>
+    <div class="big" id="introRole">ЭКИПАЖ</div>
+    <p id="introText"></p>
+  </div>
+</div>
+
+<!-- Собрание -->
+<div class="scr soft" id="sMeet" hidden>
+  <div class="box">
+    <div class="mhead"><h2 id="meetTitle" style="margin:0">Собрание</h2><div class="timer" id="meetTimer">45</div></div>
+    <p class="muted" id="meetSub"></p>
+    <div class="mgrid">
+      <div>
+        <div class="voters" id="voters"></div>
+        <button class="btn" id="bSkip" type="button">⏭ Пропустить голосование</button>
+      </div>
+      <div>
+        <div class="chat" id="chat"></div>
+        <div class="chatin"><input type="text" id="chatIn" maxlength="80" placeholder="Кого подозреваешь?" autocomplete="off"><button id="chatSend" type="button">➤</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Изгнание -->
+<div class="scr" id="sEject" hidden>
+  <div class="box reveal">
+    <canvas class="face" id="ejectFace" width="240" height="240"></canvas>
+    <div class="big" id="ejectTitle" style="font-size:clamp(26px,6vw,40px)"></div>
+    <p id="ejectText"></p>
+  </div>
+</div>
+
+<!-- Конец -->
+<div class="scr" id="sOver" hidden>
+  <div class="box reveal">
+    <div class="big" id="overTitle">Победа</div>
+    <p id="overWhy"></p>
+    <div class="list" id="overList" style="text-align:left"></div>
+    <button class="btn main" id="overAgain" type="button">🔁 Ещё раз</button>
+    <button class="btn" id="overMenu" type="button">🏠 В меню</button>
+  </div>
+</div>
+
+<!-- Пауза -->
+<div class="scr soft" id="sPause" hidden>
+  <div class="box">
+    <h2>☰ Меню</h2>
+    <p class="muted" id="pauseNote"></p>
+    <button class="btn main" id="pauseGo" type="button">▶ Продолжить</button>
+    <button class="btn red" id="pauseQuit" type="button">🚪 Выйти в главное меню</button>
+  </div>
+</div>
+
+<!-- Задание -->
+<div class="scr soft" id="sTask" hidden>
+  <div class="box">
+    <h2 id="taskTitle">Задание</h2>
+    <p class="muted" id="taskHint"></p>
+    <div class="tgame" id="taskBody"></div>
+    <button class="btn" id="taskClose" type="button">✕ Закрыть</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ================= Утилиты =================
+const $ = (s) => document.querySelector(s);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// ================= Карта =================
+const WW = 2800, WH = 1550;
+const ROOMS = [
+  { n: 'Двигатели', x: 50, y: 200, w: 400, h: 400, c: '#2c2340' },
+  { n: 'Столовая', x: 900, y: 150, w: 600, h: 500, c: '#23304a' },
+  { n: 'Оранжерея', x: 1700, y: 150, w: 450, h: 400, c: '#1f3a33' },
+  { n: 'Мостик', x: 2350, y: 550, w: 400, h: 400, c: '#22324d' },
+  { n: 'Связь', x: 1750, y: 1000, w: 400, h: 350, c: '#2a2f45' },
+  { n: 'Склад', x: 1000, y: 1050, w: 450, h: 400, c: '#3a3224' },
+  { n: 'Медотсек', x: 450, y: 700, w: 300, h: 300, c: '#1f3a42' },
+  { n: 'Реактор', x: 50, y: 1000, w: 400, h: 400, c: '#3d2330' },
+  { n: 'Лаборатория', x: 550, y: 1150, w: 300, h: 300, c: '#2b2647' },
+];
+const CORR = [
+  { x: 440, y: 330, w: 470, h: 120 }, { x: 540, y: 440, w: 120, h: 270 }, { x: 220, y: 590, w: 120, h: 420 },
+  { x: 330, y: 800, w: 130, h: 100 }, { x: 440, y: 1250, w: 120, h: 120 }, { x: 840, y: 1250, w: 170, h: 120 },
+  { x: 1140, y: 640, w: 120, h: 420 }, { x: 1440, y: 1150, w: 320, h: 120 }, { x: 1490, y: 330, w: 220, h: 120 },
+  { x: 2140, y: 430, w: 400, h: 130 }, { x: 2450, y: 940, w: 120, h: 230 }, { x: 2140, y: 1050, w: 430, h: 120 },
+];
+const RECTS = [...ROOMS, ...CORR];
+const TABLE = { x: 1200, y: 400, r: 95 };
+const BTN = { x: 1200, y: 400 };
+function walk(x, y) { for (const r of RECTS) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return true; return false; }
+const PR = 16;
+function canStand(x, y) {
+  if (!walk(x, y)) return false;
+  if (Math.hypot(x - TABLE.x, y - TABLE.y) < TABLE.r + PR) return false;
+  const d = PR * 0.72;
+  return walk(x + PR, y) && walk(x - PR, y) && walk(x, y + PR) && walk(x, y - PR) && walk(x + d, y + d) && walk(x - d, y + d) && walk(x + d, y - d) && walk(x - d, y - d);
+}
+function roomAt(x, y) { for (const r of ROOMS) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r.n; return 'Коридор'; }
+const inRoom = (n) => (n === 'Коридор' ? 'коридоре' : { 'Двигатели': 'Двигателях', 'Столовая': 'Столовой', 'Оранжерея': 'Оранжерее', 'Мостик': 'на Мостике', 'Связь': 'Связи', 'Склад': 'Складе', 'Медотсек': 'Медотсеке', 'Реактор': 'Реакторе', 'Лаборатория': 'Лаборатории' }[n]);
+const where = (n) => (n === 'Мостик' ? 'на Мостике' : n === 'Склад' ? 'на Складе' : 'в ' + inRoom(n));
+
+const ST = [
+  { n: 'Заправить двигатель', t: 'hold', x: 150, y: 290 },
+  { n: 'Откалибровать двигатель', t: 'align', x: 360, y: 520 },
+  { n: 'Вынести мусор', t: 'hold', x: 1440, y: 220 },
+  { n: 'Полить растения', t: 'hold', x: 1790, y: 240 },
+  { n: 'Проверить семена', t: 'nums', x: 2080, y: 480 },
+  { n: 'Проложить курс', t: 'align', x: 2680, y: 740 },
+  { n: 'Включить щиты', t: 'nums', x: 2430, y: 880 },
+  { n: 'Настроить антенну', t: 'align', x: 2080, y: 1080 },
+  { n: 'Загрузить данные', t: 'hold', x: 1820, y: 1290 },
+  { n: 'Починить провода', t: 'wires', x: 1060, y: 1110 },
+  { n: 'Заправить канистру', t: 'hold', x: 1390, y: 1390 },
+  { n: 'Пройти сканирование', t: 'hold', x: 600, y: 860 },
+  { n: 'Запустить реактор', t: 'nums', x: 120, y: 1090 },
+  { n: 'Провода реактора', t: 'wires', x: 380, y: 1330 },
+  { n: 'Разложить образцы', t: 'wires', x: 700, y: 1210 },
+  { n: 'Настроить микроскоп', t: 'align', x: 790, y: 1390 },
+].map((s, i) => ({ ...s, id: i, room: roomAt(s.x, s.y) }));
+const TASKS_EACH = 5;
+
+// ================= Поиск пути (сетка) =================
+const CS = 25, GW = Math.ceil(WW / CS), GH = Math.ceil(WH / CS);
+const GRID = new Uint8Array(GW * GH);
+for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) GRID[gy * GW + gx] = canStand(gx * CS + CS / 2, gy * CS + CS / 2) ? 1 : 0;
+const cellOf = (x, y) => clamp(Math.floor(y / CS), 0, GH - 1) * GW + clamp(Math.floor(x / CS), 0, GW - 1);
+const cellPt = (c) => ({ x: (c % GW) * CS + CS / 2, y: Math.floor(c / GW) * CS + CS / 2 });
+function nearestOpen(c) {
+  if (GRID[c]) return c;
+  let best = -1, bd = 1e9; const p = cellPt(c);
+  for (let i = 0; i < GRID.length; i++) if (GRID[i]) { const q = cellPt(i), d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+function los(a, b) {
+  const n = Math.ceil(dist(a, b) / 10);
+  for (let i = 1; i <= n; i++) { const k = i / n; if (!canStand(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k)) return false; }
+  return true;
+}
+const prevBuf = new Int32Array(GW * GH);
+function findPath(sx, sy, tx, ty) {
+  const s = nearestOpen(cellOf(sx, sy)), t = nearestOpen(cellOf(tx, ty));
+  prevBuf.fill(-1); prevBuf[s] = s;
+  const q = new Int32Array(GW * GH); let h = 0, tl = 0; q[tl++] = s;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  while (h < tl) {
+    const c = q[h++]; if (c === t) break;
+    const cx = c % GW, cy = (c - cx) / GW;
+    for (const [dx, dy] of dirs) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const n = ny * GW + nx;
+      if (!GRID[n] || prevBuf[n] !== -1) continue;
+      if (dx && dy && (!GRID[cy * GW + nx] || !GRID[ny * GW + cx])) continue;
+      prevBuf[n] = c; q[tl++] = n;
+    }
+  }
+  if (prevBuf[t] === -1) return [];
+  const pts = []; let c = t;
+  while (c !== s) { pts.push(cellPt(c)); c = prevBuf[c]; }
+  pts.reverse();
+  if (canStand(tx, ty)) pts.push({ x: tx, y: ty });
+  const out = []; let cur = { x: sx, y: sy }, i = 0;
+  while (i < pts.length) {
+    let j = Math.min(pts.length - 1, i + 40);
+    while (j > i && !los(cur, pts[j])) j--;
+    out.push(pts[j]); cur = pts[j]; i = j + 1;
+  }
+  return out;
+}
+
+// ================= Звук =================
+let AC = null, muted = store.get('shpion-muted', '0') === '1';
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function tone(f, d, type = 'sine', v = 0.12, delay = 0, f2) {
+  if (muted) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const SFX = {
+  click: () => tone(520, 0.06, 'square', 0.05),
+  task: () => { tone(660, 0.12, 'triangle'); tone(990, 0.2, 'triangle', 0.12, 0.1); },
+  kill: () => { tone(180, 0.35, 'sawtooth', 0.18, 0, 40); tone(900, 0.15, 'square', 0.06, 0, 200); },
+  alarm: () => { for (let i = 0; i < 3; i++) { tone(880, 0.18, 'square', 0.09, i * 0.36); tone(620, 0.18, 'square', 0.09, i * 0.36 + 0.18); } },
+  vote: () => tone(440, 0.1, 'triangle', 0.1),
+  eject: () => tone(500, 1.2, 'sine', 0.12, 0, 60),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, 'triangle', 0.12, i * 0.13)),
+  lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.35, 'sawtooth', 0.07, i * 0.16)),
+  reveal: () => { tone(220, 0.8, 'sawtooth', 0.06, 0, 110); tone(330, 0.8, 'sine', 0.08); },
+  bad: () => tone(160, 0.2, 'square', 0.08),
+};
+
+// ================= Игроки и цвета =================
+const COLORS = [['Красный', '#e5484d'], ['Синий', '#3e63dd'], ['Зелёный', '#30a46c'], ['Розовый', '#e93d82'], ['Оранжевый', '#f76b15'], ['Жёлтый', '#f5c518'], ['Чёрный', '#3b3b46'], ['Белый', '#dcdce6'], ['Фиолетовый', '#8e4ec6'], ['Бирюзовый', '#12a594']];
+const nameCol = (c) => (c === 6 ? '#a3a3b5' : COLORS[c][1]);
+const STEMS = [/красн/, /син(ий|его|ему|им|ем|ю|я)/, /зел[её]н/, /розов/, /оранж/, /ж[её]лт/, /ч[её]рн/, /бел(ый|ого|ому|ым|ом)/, /фиол/, /бирюз/];
+let myName = store.get('shpion-name', '') || 'Игрок' + Math.floor(100 + Math.random() * 900);
+let myColor = +store.get('shpion-color', '1') || 0;
+let ME = uid();
+
+// ================= Состояние игры =================
+// MODE: 'off' — с ботами, 'host' — хозяин онлайн-комнаты (считает всю игру), 'client' — гость в комнате
+let MODE = 'off', G = null, ROOM = null;
+const SPEED = 230, GHOST_SPEED = 280, KILL_R = 95, REPORT_R = 140, USE_R = 115, KILL_CD = 25, MEET_T = 50, VISION = 330, SPY_VISION = 430;
+const byId = (id) => G && G.players.find((p) => p.id === id);
+const me = () => byId(ME);
+const pname = (id) => { const p = byId(id); return p ? p.name : '?'; };
+
+function seat(players) {
+  players.forEach((p, i) => {
+    const a = (i / players.length) * Math.PI * 2 - Math.PI / 2;
+    p.x = TABLE.x + Math.cos(a) * 170; p.y = TABLE.y + Math.sin(a) * 170; p.tp = (p.tp || 0) + 1;
+    p.path = null;
+  });
+}
+// list: [{id, name, color, spy, tasks, bot}]
+function makeGame(list) {
+  const players = list.map((p) => ({ ...p, alive: true, done: new Set(), kc: 0, btn: 1, tp: 0, dir: 1, walk: 0, x: 0, y: 0, ai: { sus: {}, wait: 0, path: [], stuck: 0 } }));
+  seat(players);
+  const crew = players.filter((p) => !p.spy).length;
+  return { phase: 'intro', t: 0, end: 3.8, players, bodies: [], meeting: null, eject: null, win: null, tt: crew * TASKS_EACH, td: 0, btnReady: 0 };
+}
+function buildRoster(humans, total, spies, forceRole) {
+  const used = new Set(), list = [];
+  for (const h of humans) { let c = h.color; if (used.has(c)) c = COLORS.findIndex((_, i) => !used.has(i)); used.add(c); list.push({ id: h.id, name: h.name, color: c, bot: false }); }
+  while (list.length < total) { const c = COLORS.findIndex((_, i) => !used.has(i)); used.add(c); list.push({ id: 'b' + list.length + uid().slice(0, 4), name: COLORS[c][0], color: c, bot: true }); }
+  let order = shuffle(list.map((_, i) => i));
+  if (forceRole === 'spy') order = [0, ...order.filter((i) => i !== 0)];
+  if (forceRole === 'crew') order = [...order.filter((i) => i !== 0), 0];
+  order.slice(0, spies).forEach((i) => { list[i].spy = true; });
+  for (const p of list) { p.spy = !!p.spy; p.tasks = shuffle(ST.map((s) => s.id)).slice(0, TASKS_EACH); }
+  return list;
+}
+
+// ================= Логика (хост / с ботами) =================
+function act(a, d) {
+  if (!G) return;
+  if (MODE === 'client') NET.send(ROOM, { t: 'act', id: ME, a, d });
+  else applyAction(ME, a, d);
+}
+function applyAction(pid, a, d) {
+  const p = byId(pid); if (!p || !G) return;
+  if (a === 'kill') {
+    if (G.phase !== 'play' || !p.alive || !p.spy || G.t < p.kc) return;
+    let best = null, bd = KILL_R;
+    for (const q of G.players) if (q.alive && !q.spy && q !== p) { const dd = dist(p, q); if (dd <= bd) { bd = dd; best = q; } }
+    if (!best) return;
+    best.alive = false; best.ai.path = []; best.ai.wait = 0;
+    G.bodies.push({ id: best.id, x: best.x, y: best.y, room: roomAt(best.x, best.y) });
+    p.kc = G.t + KILL_CD;
+    witnesses(p, best);
+    checkWin();
+  } else if (a === 'report') {
+    if (G.phase !== 'play' || !p.alive) return;
+    const b = G.bodies.find((b) => dist(p, b) <= REPORT_R); if (b) startMeeting(p, b);
+  } else if (a === 'button') {
+    if (G.phase !== 'play' || !p.alive || p.btn <= 0 || G.t < G.btnReady || dist(p, BTN) > USE_R + 40) return;
+    p.btn--; startMeeting(p, null);
+  } else if (a === 'task') {
+    const s = ST[d];
+    if (G.phase !== 'play' || !s || p.spy || !p.tasks.includes(s.id) || p.done.has(s.id) || dist(p, s) > USE_R + 60) return;
+    p.done.add(s.id); G.td++; checkWin();
+  } else if (a === 'vote') {
+    if (G.phase !== 'meeting' || !p.alive || G.meeting.v[pid] !== undefined) return;
+    if (d !== 'skip') { const q = byId(d); if (!q || !q.alive) return; }
+    G.meeting.v[pid] = d;
+    if (G.players.filter((q) => q.alive).every((q) => G.meeting.v[q.id] !== undefined)) G.end = Math.min(G.end, G.t + 2);
+  } else if (a === 'chat') {
+    if (G.phase !== 'meeting' || !p.alive) return;
+    const text = String(d || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!text) return;
+    say(p, text);
+  }
+}
+function say(p, text) {
+  G.meeting.ch.push([p.id, text]);
+  if (G.meeting.ch.length > 60) G.meeting.ch.shift();
+  botsHear(p, text);
+}
+function witnesses(killer, victim) {
+  for (const b of G.players) {
+    if (!b.bot || !b.alive || b.spy || b === victim) continue;
+    const d = dist(b, killer);
+    if (d < 340) { b.ai.sus[killer.id] = (b.ai.sus[killer.id] || 0) + 200; b.ai.saw = { k: killer.id, v: victim.id, room: roomAt(victim.x, victim.y) }; }
+    else if (d < 650) { b.ai.sus[killer.id] = (b.ai.sus[killer.id] || 0) + 50; b.ai.near = { k: killer.id, room: roomAt(killer.x, killer.y) }; }
+  }
+}
+function startMeeting(caller, body) {
+  for (const p of G.players) p.lastRoom = roomAt(p.x, p.y);
+  G.phase = 'meeting'; G.end = G.t + MEET_T;
+  G.meeting = { c: caller.id, b: body ? body.id : null, r: body ? body.room : null, v: {}, ch: [] };
+  G.bodies = [];
+  seat(G.players);
+  for (const p of G.players) { p.ai.path = []; p.ai.wait = 0; p.ai.task = null; p.ai.hunt = null; }
+  planBotTalk(caller, body);
+}
+function tally() {
+  const cnt = {};
+  for (const v of Object.values(G.meeting.v)) cnt[v] = (cnt[v] || 0) + 1;
+  let top = null, max = 0, tie = false;
+  for (const [k, n] of Object.entries(cnt)) { if (n > max) { max = n; top = k; tie = false; } else if (n === max) tie = true; }
+  const out = tie || top === 'skip' || !top ? null : byId(top);
+  G.eject = { id: out ? out.id : null, spy: out ? out.spy : false, tie, cnt, left: 0 };
+  if (out) { out.alive = false; for (const b of G.players) delete b.ai.sus[out.id]; }
+  G.eject.left = G.players.filter((q) => q.alive && q.spy).length;
+  G.phase = 'eject'; G.end = G.t + 5;
+}
+function checkWin() {
+  if (G.phase === 'over') return true;
+  const as = G.players.filter((p) => p.alive && p.spy).length, ac = G.players.filter((p) => p.alive && !p.spy).length;
+  let w = null;
+  if (as === 0) w = ['crew', 'Все шпионы раскрыты и выброшены за борт!'];
+  else if (G.td >= G.tt) w = ['crew', 'Экипаж выполнил все задания — станция спасена!'];
+  else if (as >= ac) w = ['spy', 'Шпионов не меньше, чем экипажа — станция захвачена!'];
+  if (!w) return false;
+  G.phase = 'over'; G.win = { w: w[0], why: w[1] };
+  return true;
+}
+function hostTick(dt) {
+  if (G.phase === 'intro' && G.t >= G.end) { G.phase = 'play'; for (const p of G.players) if (p.spy) p.kc = G.t + 12; G.btnReady = G.t + 10; }
+  else if (G.phase === 'play') botsPlay(dt);
+  else if (G.phase === 'meeting') { botsMeet(); if (G.t >= G.end) tally(); }
+  else if (G.phase === 'eject' && G.t >= G.end) {
+    G.eject = null; G.meeting = null;
+    if (!checkWin()) { G.phase = 'play'; for (const p of G.players) if (p.spy) p.kc = G.t + 15; G.btnReady = G.t + 8; }
+  }
+}
+
+// ================= Боты =================
+function goTo(p, x, y) { p.ai.path = findPath(p.x, p.y, x, y); p.ai.goal = { x, y }; p.ai.stuck = 0; }
+function follow(p, dt) {
+  const path = p.ai.path; if (!path || !path.length) return true;
+  const n = path[0], dx = n.x - p.x, dy = n.y - p.y, d = Math.hypot(dx, dy), sp = (p.alive ? SPEED : GHOST_SPEED) * 0.92 * dt;
+  if (d <= sp + 1) { p.x = n.x; p.y = n.y; path.shift(); p.walk += d; return !path.length; }
+  const ox = p.x, oy = p.y;
+  if (p.alive) moveBody(p, (dx / d) * sp, (dy / d) * sp); else { p.x += (dx / d) * sp; p.y += (dy / d) * sp; }
+  if (Math.abs(dx) > 2) p.dir = dx > 0 ? 1 : -1;
+  const moved = Math.hypot(p.x - ox, p.y - oy); p.walk += moved;
+  if (moved < sp * 0.3) { p.ai.stuck += dt; if (p.ai.stuck > 0.6 && p.ai.goal) goTo(p, p.ai.goal.x, p.ai.goal.y); } else p.ai.stuck = 0;
+  return false;
+}
+function canSee(a, b, r) { return dist(a, b) < r; }
+function botsPlay(dt) {
+  for (const p of G.players) {
+    if (!p.bot) continue;
+    const ai = p.ai;
+    if (!p.alive && p.spy) continue; // призрак-шпион отдыхает
+    if (p.spy && p.alive) { spyBot(p, dt); continue; }
+    // экипаж (живой или призрак)
+    if (p.alive) {
+      const body = G.bodies.find((b) => canSee(p, b, VISION - 40));
+      if (body) {
+        if (dist(p, body) <= REPORT_R - 30) { ai.react = (ai.react || 0) + dt; if (ai.react > 0.5) { ai.react = 0; applyAction(p.id, 'report'); return; } continue; }
+        if (!ai.goal || dist(ai.goal, body) > 5) goTo(p, body.x, body.y);
+        follow(p, dt); continue;
+      }
+    }
+    if (ai.wait > 0) {
+      ai.wait -= dt;
+      if (ai.wait <= 0 && ai.task != null) { applyAction(p.id, 'task', ai.task); ai.task = null; }
+      continue;
+    }
+    if (!ai.path.length) {
+      if (ai.goal && ai.arrived === false) { ai.arrived = true; ai.wait = ai.task != null ? rnd(2.5, 4.5) : rnd(1, 3); continue; }
+      const left = p.tasks.filter((id) => !p.done.has(id));
+      let s;
+      if (left.length) { s = ST[Math.random() < 0.6 ? nearestStation(p, left) : pick(left)]; ai.task = s.id; }
+      else { s = pick(ST); ai.task = null; }
+      goTo(p, s.x + rnd(-15, 15), s.y + rnd(28, 40)); ai.arrived = false;
+      if (!ai.path.length) { ai.arrived = true; ai.wait = 0.5; }
+      continue;
+    }
+    follow(p, dt);
+  }
+}
+function nearestStation(p, ids) { let best = ids[0], bd = 1e9; for (const id of ids) { const d = dist(p, ST[id]); if (d < bd) { bd = d; best = id; } } return best; }
+function spyBot(p, dt) {
+  const ai = p.ai;
+  if (G.t >= p.kc) {
+    if (ai.hunt) {
+      const t = byId(ai.hunt);
+      const others = G.players.filter((q) => q.alive && !q.spy && q !== t && (dist(q, p) < (ai.hr || 360) || (t && dist(q, t) < (ai.hr || 360))));
+      if (!t || !t.alive || others.length || G.t - ai.huntStart > 7) { ai.hunt = null; ai.path = []; }
+      else {
+        if (dist(p, t) <= KILL_R - 20) { applyAction(p.id, 'kill'); ai.hunt = null; const far = ST.filter((s) => dist(s, p) > 700); const s = pick(far.length ? far : ST); goTo(p, s.x, s.y + 30); ai.arrived = false; ai.task = null; return; }
+        ai.re = (ai.re || 0) - dt;
+        if (ai.re <= 0) { ai.re = 0.35; goTo(p, t.x, t.y); }
+        follow(p, dt); return;
+      }
+    } else {
+      ai.scan = (ai.scan || 0) - dt;
+      if (ai.scan <= 0) {
+        ai.scan = 0.5;
+        const targets = G.players.filter((q) => q.alive && !q.spy && dist(q, p) < 480);
+        for (const t of targets) {
+          const reckless = Math.random() < 0.2, rr2 = reckless ? 230 : 420;
+          const others = G.players.filter((q) => q.alive && !q.spy && q !== t && (dist(q, p) < rr2 || dist(q, t) < rr2));
+          if (!others.length && Math.random() < 0.7) { ai.hunt = t.id; ai.hr = reckless ? 200 : 360; ai.huntStart = G.t; ai.wait = 0; ai.re = 0; break; }
+        }
+      }
+    }
+  }
+  if (ai.wait > 0) { ai.wait -= dt; return; }
+  if (!ai.path.length) {
+    if (ai.arrived === false) { ai.arrived = true; ai.wait = rnd(1.5, 4); return; }
+    const s = Math.random() < 0.5 ? ST[pick(p.tasks)] : pick(ST);
+    goTo(p, s.x + rnd(-15, 15), s.y + rnd(28, 40)); ai.arrived = false;
+    if (!ai.path.length) ai.wait = 1;
+    return;
+  }
+  follow(p, dt);
+}
+
+// --- собрание: что говорят и как голосуют боты ---
+function botLine(p, at, text) { p.ai.mq = p.ai.mq || []; p.ai.mq.push([G.t + at, text]); }
+function planBotTalk(caller, body) {
+  const crewAlive = G.players.filter((q) => q.alive && !q.spy);
+  for (const b of G.players) {
+    if (!b.bot || !b.alive) continue;
+    b.ai.mq = []; b.ai.defended = false;
+    b.ai.voteAt = G.t + rnd(14, MEET_T - 6);
+    if (b === caller) botLine(b, rnd(1, 2.5), body ? `Тут робот ${pname(body.id)} отключён — ${where(body.room)}!` : 'Собрал всех. Давайте разберёмся, кто шпион.');
+    if (!b.spy) {
+      if (b.ai.saw && byId(b.ai.saw.k) && byId(b.ai.saw.k).alive) {
+        botLine(b, rnd(3, 7), Math.random() < 0.85 ? `Я видел: ${pname(b.ai.saw.k)} отключил робота ${pname(b.ai.saw.v)} ${where(b.ai.saw.room)}!` : `${pname(b.ai.saw.k)} точно шпион, я видел!`);
+      } else if (b.ai.near && byId(b.ai.near.k) && byId(b.ai.near.k).alive && Math.random() < 0.8) {
+        botLine(b, rnd(5, 12), `${pname(b.ai.near.k)} крутился рядом, ${where(b.ai.near.room)}. Подозрительно.`);
+      } else if (Math.random() < 0.55) {
+        botLine(b, rnd(4, 14), pick([`Я был ${where(b.lastRoom)}, делал задания.`, `Я ${where(b.lastRoom)} был, никого не видел.`, 'Я ничего не видел.', 'Не знаю, кто это. Может, пропустим?', 'Кто где был?']));
+      }
+    } else {
+      if (Math.random() < 0.6) botLine(b, rnd(4, 13), pick([`Я был ${where(b.lastRoom)}.`, `Делал задания ${where(pick(ST).room)}.`, 'Я ничего не видел, честно.']));
+      if (Math.random() < 0.35 && crewAlive.length) { const t = pick(crewAlive); botLine(b, rnd(8, 20), `Мне кажется, ${t.name} подозрительный.`); }
+    }
+    b.ai.saw = null; b.ai.near = null;
+  }
+}
+function mentions(text) {
+  const low = text.toLowerCase().replace(/ё/g, 'е'), out = new Set();
+  for (const p of G.players) {
+    const nm = p.name.toLowerCase().replace(/ё/g, 'е');
+    if (!p.bot && nm.length >= 3 && low.includes(nm)) out.add(p);
+    if (STEMS[p.color].test(low)) out.add(p);
+  }
+  return [...out];
+}
+function botsHear(sp, text) {
+  const low = text.toLowerCase();
+  const strong = /видел|точно|убил|отключ|шпион/.test(low);
+  const defend = /не я|я не шпион|не шпион/.test(low);
+  for (const m of mentions(text)) {
+    if (m === sp || !m.alive) continue;
+    if (defend) continue;
+    for (const b of G.players) {
+      if (!b.bot || !b.alive || b === m || b === sp) continue;
+      const trust = (b.ai.sus[sp.id] || 0) > 80 ? 0.25 : 1;
+      if (b.spy && m.spy) continue;
+      b.ai.sus[m.id] = (b.ai.sus[m.id] || 0) + (strong ? 55 : 30) * trust;
+    }
+    if (m.bot && !m.ai.defended && Math.random() < 0.75) {
+      m.ai.defended = true;
+      const line = m.spy ? pick([`Это не я! Это ${sp.name} врёт!`, 'Я не шпион! Я делал задания.', `Почему я? Сам ты подозрительный, ${sp.name}.`]) : pick([`Я не шпион! Я был ${where(m.lastRoom)}.`, 'Это не я, честно!', `Я экипаж! ${sp.name}, а ты где был?`]);
+      botLine(m, rnd(1.5, 3.5), line);
+      if (m.spy) for (const b of G.players) if (b.bot && b.alive && !b.spy && b !== sp) b.ai.sus[sp.id] = (b.ai.sus[sp.id] || 0) + 8;
+    }
+  }
+}
+function botsMeet() {
+  for (const b of G.players) {
+    if (!b.bot || !b.alive) continue;
+    const mq = b.ai.mq || [];
+    mq.sort((x, y) => x[0] - y[0]);
+    while (mq.length && mq[0][0] <= G.t) say(b, mq.shift()[1]);
+    if (G.meeting.v[b.id] === undefined && G.t >= b.ai.voteAt) applyAction(b.id, 'vote', botVote(b));
+  }
+}
+function botVote(b) {
+  const alive = G.players.filter((q) => q.alive && q !== b), cnt = {};
+  for (const v of Object.values(G.meeting.v)) if (v !== 'skip') cnt[v] = (cnt[v] || 0) + 1;
+  if (b.spy) {
+    const crew = alive.filter((q) => !q.spy).sort((x, y) => (cnt[y.id] || 0) - (cnt[x.id] || 0));
+    if (crew.length && (cnt[crew[0].id] || 0) > 0) return crew[0].id;
+    const myAcc = Object.keys(cnt).find((id) => byId(id) && byId(id).spy);
+    if (myAcc && crew.length && Math.random() < 0.6) return pick(crew).id;
+    return Math.random() < 0.75 ? 'skip' : (crew.length ? pick(crew).id : 'skip');
+  }
+  let top = null, max = 0;
+  for (const q of alive) { const s = (b.ai.sus[q.id] || 0) + rnd(0, 12); if (s > max) { max = s; top = q; } }
+  if (top && max >= 55) return top.id;
+  const lead = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
+  if (lead && lead[1] >= Math.max(2, Math.ceil(alive.length / 3)) && lead[0] !== b.id && Math.random() < 0.55) return lead[0];
+  return 'skip';
+}
+
+// ================= Сеть (Supabase Realtime, без библиотек) =================
+const SB_HOST = 'ywqxrbmgmvpbeytxjkpi.supabase.co', SB_KEY = 'sb_publishable_igyJK68YpyJYo-0KNrVZPA_rm6_gIRg';
+const NET = {
+  ws: null, topics: {}, ref: 0, hb: null, opening: null,
+  connect() {
+    if (this.ws && this.ws.readyState === 1) return Promise.resolve();
+    if (this.opening) return this.opening;
+    this.opening = new Promise((ok, fail) => {
+      let done = false, ws;
+      try { ws = new WebSocket(`wss://${SB_HOST}/realtime/v1/websocket?apikey=${SB_KEY}&vsn=1.0.0`); } catch (e) { this.opening = null; fail(e); return; }
+      this.ws = ws;
+      const end = (good, e) => { if (done) return; done = true; this.opening = null; good ? ok() : fail(e || new Error('net')); };
+      ws.onopen = () => { end(true); clearInterval(this.hb); this.hb = setInterval(() => this.raw('phoenix', 'heartbeat', {}), 25000); };
+      ws.onerror = () => end(false);
+      ws.onclose = () => {
+        end(false); clearInterval(this.hb); if (this.ws === ws) this.ws = null;
+        const ts = this.topics; this.topics = {};
+        for (const t of Object.values(ts)) t.lost && t.lost();
+      };
+      ws.onmessage = (e) => {
+        let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+        const t = this.topics[m.topic]; if (!t) return;
+        if (m.event === 'broadcast' && m.payload && m.payload.event === 'm') { try { t.on(m.payload.payload || {}); } catch (er) { console.error(er); } }
+        else if (m.event === 'phx_reply' && m.ref === t.jr && t.wait) { const w = t.wait; t.wait = null; m.payload && m.payload.status === 'ok' ? w[0]() : w[1](new Error('join')); }
+      };
+      setTimeout(() => { if (!done) { end(false); try { ws.close(); } catch (er) {} } }, 9000);
+    });
+    return this.opening;
+  },
+  raw(topic, event, payload, jr) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ topic, event, payload, ref: String(++this.ref), join_ref: jr })); },
+  async join(name, on, lost) {
+    await this.connect();
+    const topic = 'realtime:' + name, jr = String(++this.ref);
+    return new Promise((ok, fail) => {
+      this.topics[topic] = { on, lost, jr, wait: [ok, fail] };
+      this.ws.send(JSON.stringify({ topic, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, postgres_changes: [], private: false } }, ref: jr, join_ref: jr }));
+      setTimeout(() => { const t = this.topics[topic]; if (t && t.wait) { t.wait = null; fail(new Error('timeout')); } }, 9000);
+    });
+  },
+  send(name, data) { const topic = 'realtime:' + name, t = this.topics[topic]; if (t) this.raw(topic, 'broadcast', { type: 'broadcast', event: 'm', payload: data }, t.jr); },
+  leave(name) { const topic = 'realtime:' + name, t = this.topics[topic]; if (!t) return; this.raw(topic, 'phx_leave', {}, t.jr); delete this.topics[topic]; },
+  has(name) { return !!this.topics['realtime:' + name]; },
+};
+const LOBBY_CH = 'shpion-na-bortu-lobby', roomCh = (code) => 'shpion-na-bortu-' + code;
+
+// --- онлайн: хозяин комнаты ---
+let LB = null; // { code, host, players:[{id,name,color,heard}], total, spies, inGame }
+let netTimers = [], heard = 0, adRooms = new Map();
+function clearNet() { netTimers.forEach(clearInterval); netTimers = []; }
+function every(ms, fn) { netTimers.push(setInterval(fn, ms)); }
+async function createRoom() {
+  const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+  $('#onErr').textContent = 'Создаём комнату…';
+  try { await NET.join(roomCh(code), hostOnMsg, netLost); } catch (e) { $('#onErr').textContent = 'Не получилось подключиться к серверу. Проверь интернет или играй с ботами.'; return; }
+  $('#onErr').textContent = '';
+  MODE = 'host'; ROOM = roomCh(code);
+  LB = { code, host: ME, players: [{ id: ME, name: myName, color: myColor, heard: Date.now() }], total: 8, spies: 1, inGame: false };
+  clearNet();
+  every(1000, () => {
+    if (!LB) return;
+    const now = Date.now();
+    if (!LB.inGame) { const n = LB.players.length; LB.players = LB.players.filter((p) => p.id === ME || now - p.heard < 8000); if (n !== LB.players.length) renderLobby(); sendLobby(); }
+    else if (G) {
+      for (const p of G.players) if (!p.bot && p.id !== ME && now - (p.heard || now) > 9000) { p.bot = true; p.ai.path = []; p.name += ' (бот)'; toast(`${p.name.replace(' (бот)', '')} вышел — его заменил бот`); }
+    }
+  });
+  every(200, () => { if (LB && LB.inGame && G) NET.send(ROOM, snapshot()); });
+  every(2500, () => { if (LB && NET.has(LOBBY_CH)) NET.send(LOBBY_CH, { t: 'ad', code: LB.code, host: myName, n: LB.players.length, open: !LB.inGame }); });
+  showLobby();
+}
+function sendLobby() { NET.send(ROOM, { t: 'lobby', code: LB.code, host: ME, total: LB.total, spies: LB.spies, inGame: LB.inGame, players: LB.players.map((p) => ({ id: p.id, name: p.name, color: p.color })) }); }
+function hostOnMsg(m) {
+  if (!LB) return;
+  const lp = LB.players.find((p) => p.id === m.id);
+  if (lp) lp.heard = Date.now();
+  const gp = G && byId(m.id); if (gp) gp.heard = Date.now();
+  if (m.t === 'join') {
+    if (lp) { sendLobby(); return; }
+    if (LB.inGame) { NET.send(ROOM, { t: 'busy', to: m.id }); return; }
+    if (LB.players.length >= 10) { NET.send(ROOM, { t: 'full', to: m.id }); return; }
+    const used = new Set(LB.players.map((p) => p.color));
+    let c = clamp(+m.color || 0, 0, 9); if (used.has(c)) c = COLORS.findIndex((_, i) => !used.has(i));
+    LB.players.push({ id: String(m.id).slice(0, 12), name: cleanName(m.name) || 'Гость', color: c, heard: Date.now() });
+    if (LB.total < LB.players.length) LB.total = LB.players.length;
+    SFX.click(); renderLobby(); sendLobby();
+  } else if (m.t === 'leave') {
+    if (!LB.inGame) { LB.players = LB.players.filter((p) => p.id !== m.id); renderLobby(); sendLobby(); }
+    else if (gp && !gp.bot) { gp.bot = true; gp.ai.path = []; toast(`${gp.name} вышел — его заменил бот`); gp.name += ' (бот)'; }
+  } else if (m.t === 'pos') {
+    if (gp && G.phase === 'play' && !gp.bot && typeof m.x === 'number' && typeof m.y === 'number' && (m.tp === gp.tp)) {
+      gp.x = clamp(m.x, 0, WW); gp.y = clamp(m.y, 0, WH); gp.dir = m.d === -1 ? -1 : 1;
+    }
+  } else if (m.t === 'act') {
+    if (gp && !gp.bot) applyAction(gp.id, String(m.a), m.d);
+  }
+}
+function snapshot() {
+  return {
+    t: 's', ph: G.phase, tm: +Math.max(0, G.end - G.t).toFixed(1), td: G.td, tt: G.tt, br: +Math.max(0, G.btnReady - G.t).toFixed(1),
+    P: G.players.map((p) => [Math.round(p.x), Math.round(p.y), p.alive ? 1 : 0, p.tp, +Math.max(0, p.kc - G.t).toFixed(1), p.btn, p.dir, p.bot ? 1 : 0]),
+    B: G.bodies.map((b) => [b.id, Math.round(b.x), Math.round(b.y), b.room]),
+    M: G.meeting ? { c: G.meeting.c, b: G.meeting.b, r: G.meeting.r, v: G.meeting.v, ch: G.meeting.ch.slice(-40) } : null,
+    E: G.eject, W: G.win,
+  };
+}
+function hostStart() {
+  if (!LB) return;
+  LB.inGame = true;
+  const roster = buildRoster(LB.players, Math.max(LB.total, LB.players.length), LB.spies);
+  G = makeGame(roster);
+  for (const p of G.players) p.heard = Date.now();
+  NET.send(ROOM, { t: 'start', P: roster.map((p) => ({ id: p.id, name: p.name, color: p.color, spy: p.spy, tasks: p.tasks, bot: p.bot })) });
+  NET.send(ROOM, snapshot());
+  enterGame();
+}
+function hostBackToLobby() {
+  LB.inGame = false; G = null;
+  LB.players.forEach((p) => { p.heard = Date.now(); });
+  sendLobby(); leaveGameUI(); showLobby();
+}
+
+// --- онлайн: гость ---
+let joinWait = null;
+async function joinRoom(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (code.length !== 4) { $('#onErr').textContent = 'Код комнаты — 4 буквы'; return; }
+  $('#onErr').textContent = 'Подключаемся…';
+  try { await NET.join(roomCh(code), clientOnMsg, netLost); } catch (e) { $('#onErr').textContent = 'Нет связи с сервером. Проверь интернет.'; return; }
+  MODE = 'client'; ROOM = roomCh(code); LB = null; heard = Date.now();
+  clearNet();
+  const hello = () => NET.send(ROOM, { t: 'join', id: ME, name: myName, color: myColor });
+  hello();
+  clearTimeout(joinWait);
+  joinWait = setTimeout(() => { if (MODE === 'client' && !LB) { NET.leave(ROOM); MODE = 'off'; ROOM = null; $('#onErr').textContent = `Комната ${code} не найдена. Проверь код.`; } }, 6000);
+  every(2000, () => {
+    if (MODE !== 'client') return;
+    NET.send(ROOM, { t: 'ping', id: ME });
+    if (!LB) hello();
+    if (LB && Date.now() - heard > 9000) { quitOnline(); toast('Связь с хозяином комнаты потеряна', 3500); }
+  });
+  every(200, () => {
+    if (MODE !== 'client' || !G || G.phase !== 'play') return;
+    const p = me(); if (!p) return;
+    const k = Math.round(p.x) + ',' + Math.round(p.y) + ',' + p.dir;
+    if (k !== clientLastPos || Math.random() < 0.1) { clientLastPos = k; NET.send(ROOM, { t: 'pos', id: ME, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, tp: p.tp }); }
+  });
+}
+let clientLastPos = '';
+function clientOnMsg(m) {
+  heard = Date.now();
+  if (m.to && m.to !== ME) return;
+  if (m.t === 'busy' || m.t === 'full') {
+    if (!LB) { NET.leave(ROOM); MODE = 'off'; ROOM = null; clearTimeout(joinWait); clearNet(); $('#onErr').textContent = m.t === 'busy' ? 'В этой комнате уже идёт игра. Подожди или создай свою.' : 'Комната заполнена (10 игроков).'; }
+  } else if (m.t === 'lobby') {
+    const inside = (m.players || []).some((p) => p.id === ME);
+    if (!inside) { if (LB && !m.inGame) { NET.send(ROOM, { t: 'join', id: ME, name: myName, color: myColor }); } return; }
+    clearTimeout(joinWait); $('#onErr').textContent = '';
+    const wasGame = !!G;
+    LB = { code: m.code, host: m.host, players: m.players, total: m.total, spies: m.spies, inGame: m.inGame };
+    if (!m.inGame && (wasGame || $('#sLobby').hidden)) { if (wasGame) { G = null; leaveGameUI(); } showLobby(); }
+    else renderLobby();
+  } else if (m.t === 'start') {
+    if (!Array.isArray(m.P) || !m.P.some((p) => p.id === ME)) return;
+    G = makeGame(m.P.map((p) => ({ id: p.id, name: cleanName(p.name), color: clamp(+p.color, 0, 9), spy: !!p.spy, tasks: (p.tasks || []).filter((i) => ST[i]), bot: !!p.bot })));
+    if (LB) LB.inGame = true;
+    enterGame();
+  } else if (m.t === 's') { if (G) applySnap(m); }
+  else if (m.t === 'close') { quitOnline(); toast('Хозяин закрыл комнату', 3500); }
+}
+function applySnap(s) {
+  G.phase = s.ph; G.end = G.t + (+s.tm || 0); G.td = s.td | 0; G.tt = s.tt | 0; G.btnReady = G.t + (+s.br || 0);
+  const now = performance.now();
+  (s.P || []).forEach((a, i) => {
+    const p = G.players[i]; if (!p) return;
+    const [x, y, alive, tp, kc, btn, dir, bot] = a;
+    if (p.id === ME) { if (tp !== p.tp) { p.x = x; p.y = y; p.tp = tp; } }
+    else { p.fx = p.x; p.fy = p.y; p.tx = x; p.ty = y; p.at = now; if (tp !== p.tp) { p.x = p.fx = x; p.y = p.fy = y; p.tp = tp; } p.dir = dir; }
+    p.alive = !!alive; p.kc = G.t + kc; p.btn = btn; p.bot = !!bot;
+  });
+  G.bodies = (s.B || []).map((b) => ({ id: b[0], x: b[1], y: b[2], room: b[3] }));
+  G.meeting = s.M; G.eject = s.E; G.win = s.W;
+}
+function clientInterp() {
+  const now = performance.now();
+  for (const p of G.players) {
+    if (p.id === ME || p.tx === undefined) continue;
+    const k = Math.min(1, (now - p.at) / 210);
+    const nx = p.fx + (p.tx - p.fx) * k, ny = p.fy + (p.ty - p.fy) * k;
+    p.walk += Math.hypot(nx - p.x, ny - p.y); p.x = nx; p.y = ny;
+  }
+}
+function netLost() {
+  if (MODE === 'off') return;
+  quitOnline(); toast('Соединение прервалось', 3500);
+}
+function quitOnline() {
+  if (MODE === 'host' && ROOM) NET.send(ROOM, { t: 'close' });
+  if (MODE === 'client' && ROOM) NET.send(ROOM, { t: 'leave', id: ME });
+  if (ROOM) NET.leave(ROOM);
+  clearNet(); clearTimeout(joinWait);
+  MODE = 'off'; ROOM = null; LB = null; G = null;
+  leaveGameUI(); show('sMenu');
+}
+const cleanName = (v) => String(v || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+
+// список открытых комнат
+async function watchRooms() {
+  const box = $('#rooms');
+  try {
+    if (!NET.has(LOBBY_CH)) await NET.join(LOBBY_CH, (m) => { if (m.t === 'ad' && /^[A-Z]{4}$/.test(m.code)) { adRooms.set(m.code, { ...m, at: Date.now() }); renderRooms(); } });
+  } catch (e) { box.innerHTML = '<div class="muted">Нет связи с сервером — онлайн недоступен. Можно играть с ботами.</div>'; return; }
+  renderRooms();
+}
+function renderRooms() {
+  const box = $('#rooms'), now = Date.now();
+  for (const [k, r] of adRooms) if (now - r.at > 8000) adRooms.delete(k);
+  const list = [...adRooms.values()];
+  box.innerHTML = list.length ? list.map((r) => `<div class="item"><span class="dot" style="background:${r.open ? 'var(--green)' : 'var(--acc2)'}"></span><b>${esc(r.code)} · ${esc(cleanName(r.host))}</b><small>${+r.n || 1}/10 ${r.open ? '' : '· идёт игра'}</small>${r.open ? `<button class="btn" style="margin:0;width:auto;padding:8px 14px" data-join="${esc(r.code)}" type="button">Войти</button>` : ''}</div>`).join('')
+    : '<div class="muted">Пока никто не создал комнату. Создай свою и позови друзей!</div>';
+}
+setInterval(() => { if (!$('#sOnline').hidden) renderRooms(); }, 2000);
+
+// ================= Ввод =================
+const keys = {};
+let stick = null; // {id, ox, oy, x, y}
+addEventListener('keydown', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  keys[e.code] = true;
+  if (!G || !$('#sTask').hidden && e.code !== 'Escape') return;
+  if (e.code === 'Escape') { if (!$('#sTask').hidden) closeTask(); else if (G && !['meeting', 'eject', 'over'].includes(G.phase)) togglePause(); }
+  if (!$('#sPause').hidden) return;
+  if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); useBtn(); }
+  if (e.code === 'KeyQ') killBtn();
+  if (e.code === 'KeyR') reportBtn();
+});
+addEventListener('keyup', (e) => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; stick = null; });
+const cv = $('#c');
+cv.addEventListener('pointerdown', (e) => { if (!G) return; ac(); stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+cv.addEventListener('pointermove', (e) => { if (stick && e.pointerId === stick.id) { stick.x = e.clientX; stick.y = e.clientY; } });
+const endStick = (e) => { if (stick && e.pointerId === stick.id) stick = null; };
+cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick);
+function inputVec() {
+  let x = 0, y = 0;
+  if (keys.KeyA || keys.ArrowLeft) x -= 1; if (keys.KeyD || keys.ArrowRight) x += 1;
+  if (keys.KeyW || keys.ArrowUp) y -= 1; if (keys.KeyS || keys.ArrowDown) y += 1;
+  if (stick) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy); if (d > 8) { x = dx / Math.max(d, 50); y = dy / Math.max(d, 50); } }
+  const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
+  return { x, y };
+}
+function moveBody(p, dx, dy) {
+  const nx = p.x + dx; if (canStand(nx, p.y)) p.x = nx;
+  const ny = p.y + dy; if (canStand(p.x, ny)) p.y = ny;
+}
+function localMove(dt) {
+  const p = me(); if (!p || G.phase !== 'play' || !$('#sTask').hidden || !$('#sPause').hidden && MODE === 'off') return;
+  const v = inputVec(); if (!v.x && !v.y) return;
+  const sp = (p.alive ? SPEED : GHOST_SPEED) * dt, ox = p.x, oy = p.y;
+  if (p.alive) moveBody(p, v.x * sp, v.y * sp);
+  else { p.x = clamp(p.x + v.x * sp, 20, WW - 20); p.y = clamp(p.y + v.y * sp, 20, WH - 20); }
+  if (Math.abs(v.x) > 0.1) p.dir = v.x > 0 ? 1 : -1;
+  p.walk += Math.hypot(p.x - ox, p.y - oy);
+}
+
+// --- кнопки действий ---
+function nearUse() {
+  const p = me(); if (!p || G.phase !== 'play') return null;
+  if (!p.spy) for (const id of p.tasks) if (!p.done.has(id) && dist(p, ST[id]) <= USE_R) return { k: 'task', s: ST[id] };
+  if (p.alive && dist(p, BTN) <= USE_R + 30) return { k: 'button' };
+  return null;
+}
+function nearBody() { const p = me(); return p && p.alive && G.phase === 'play' ? G.bodies.find((b) => dist(p, b) <= REPORT_R) : null; }
+function killTarget() {
+  const p = me(); if (!p || !p.alive || !p.spy || G.phase !== 'play') return null;
+  return G.players.find((q) => q.alive && !q.spy && q !== p && dist(p, q) <= KILL_R) || null;
+}
+function useBtn() {
+  if (!G || G.phase !== 'play') return;
+  const u = nearUse(); if (!u) return;
+  if (u.k === 'task') openTask(u.s);
+  else {
+    const p = me();
+    if (p.btn <= 0) return toast('Ты уже нажимал кнопку в этой игре');
+    if (G.t < G.btnReady) return toast(`Кнопка заработает через ${Math.ceil(G.btnReady - G.t)} с`);
+    act('button');
+  }
+}
+function killBtn() { if (G && killTarget() && G.t >= me().kc) { act('kill'); } }
+function reportBtn() { if (G && nearBody()) act('report'); }
+$('#bUse').addEventListener('click', useBtn);
+$('#bKill').addEventListener('click', killBtn);
+$('#bReport').addEventListener('click', reportBtn);
+
+// ================= Мини-игры заданий =================
+let taskOpen = null;
+function openTask(s) {
+  taskOpen = s; SFX.click();
+  $('#taskTitle').textContent = s.n;
+  const body = $('#taskBody'); body.innerHTML = '';
+  TASKGAMES[s.t](body, () => finishTask(s));
+  $('#sTask').hidden = false;
+}
+function closeTask() { taskOpen = null; $('#sTask').hidden = true; $('#taskBody').innerHTML = ''; }
+function finishTask(s) {
+  if (taskOpen !== s) return;
+  SFX.task();
+  const p = me();
+  if (MODE === 'client') p.done.add(s.id);
+  act('task', s.id);
+  setTimeout(() => { if (taskOpen === s) closeTask(); }, 450);
+}
+const TASKGAMES = {
+  nums(box, done) {
+    $('#taskHint').textContent = 'Нажми числа по порядку: 1, 2, 3 … 9';
+    const g = document.createElement('div'); g.className = 'nums'; box.appendChild(g);
+    let next = 1;
+    shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).forEach((n) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+      b.onclick = () => {
+        if (n === next) { b.classList.add('ok'); SFX.click(); next++; if (next > 9) done(); }
+        else { SFX.bad(); next = 1; g.classList.add('bad'); g.querySelectorAll('button').forEach((x) => x.classList.remove('ok')); setTimeout(() => g.classList.remove('bad'), 250); }
+      };
+      g.appendChild(b);
+    });
+  },
+  hold(box, done) {
+    $('#taskHint').textContent = 'Зажми кнопку и держи, пока полоска не заполнится';
+    box.innerHTML = '<button class="hold" type="button">ДЕРЖИ</button><div class="pbar"><i></i></div>';
+    const b = box.querySelector('.hold'), bar = box.querySelector('.pbar i');
+    let on = false, v = 0, last = 0, fin = false;
+    const down = (e) => { e.preventDefault(); on = true; b.classList.add('on'); };
+    const up = () => { on = false; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', down); addEventListener('pointerup', up); b.addEventListener('pointerleave', up);
+    const step = (t) => {
+      if (!box.isConnected) { removeEventListener('pointerup', up); return; }
+      const dt = last ? (t - last) / 1000 : 0; last = t;
+      if (on && !fin) { v = Math.min(1, v + dt / 2.2); if (Math.random() < dt * 8) tone(300 + v * 500, 0.05, 'sine', 0.04); }
+      bar.style.width = (v * 100) + '%';
+      if (v >= 1 && !fin) { fin = true; done(); }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  },
+  align(box, done) {
+    $('#taskHint').textContent = 'Двигай ползунок, чтобы жёлтая стрелка попала в зелёную зону';
+    const tg = Math.round(rnd(12, 88));
+    let start = tg; while (Math.abs(start - tg) < 25) start = Math.round(rnd(3, 97));
+    box.innerHTML = `<div class="align"><div class="tg" style="left:${tg}%"></div><div class="cur" style="left:${start}%"></div></div><input type="range" min="0" max="100" value="${start}">`;
+    const r = box.querySelector('input'), cur = box.querySelector('.cur');
+    let fin = false;
+    r.addEventListener('input', () => {
+      cur.style.left = r.value + '%';
+      if (!fin && Math.abs(+r.value - tg) <= 2) { fin = true; cur.style.background = 'var(--green)'; done(); }
+    });
+  },
+  wires(box, done) {
+    $('#taskHint').textContent = 'Соедини провода одного цвета: нажми слева, потом справа';
+    const cols = shuffle(['#e5484d', '#3e63dd', '#f5c518', '#30a46c', '#e93d82']).slice(0, 4);
+    const L = shuffle(cols.slice()), R = shuffle(cols.slice());
+    const W = 300, H = 240, y = (i) => 30 + i * 60;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', '100%'); svg.style.maxWidth = '320px'; svg.classList.add('wires');
+    box.appendChild(svg);
+    const lines = document.createElementNS(NS, 'g'); svg.appendChild(lines);
+    let sel = null, left = 4;
+    const node = (x, yy, c, side, i) => {
+      const g = document.createElementNS(NS, 'circle');
+      g.setAttribute('cx', x); g.setAttribute('cy', yy); g.setAttribute('r', 20); g.setAttribute('fill', c); g.setAttribute('stroke', '#0b0d1c'); g.setAttribute('stroke-width', 4); g.style.cursor = 'pointer';
+      g.addEventListener('click', () => {
+        if (g.dataset.done) return;
+        if (side === 'L') { if (sel) sel.g.setAttribute('stroke', '#0b0d1c'); sel = { g, c, i }; g.setAttribute('stroke', '#fff'); SFX.click(); return; }
+        if (!sel) return;
+        if (sel.c === c) {
+          const ln = document.createElementNS(NS, 'line');
+          ln.setAttribute('x1', 40); ln.setAttribute('y1', y(sel.i)); ln.setAttribute('x2', W - 40); ln.setAttribute('y2', yy);
+          ln.setAttribute('stroke', c); ln.setAttribute('stroke-width', 10); ln.setAttribute('stroke-linecap', 'round');
+          lines.appendChild(ln); sel.g.dataset.done = 1; g.dataset.done = 1; sel.g.setAttribute('stroke', '#0b0d1c'); sel = null; SFX.click();
+          if (--left === 0) done();
+        } else { SFX.bad(); sel.g.setAttribute('stroke', '#0b0d1c'); sel = null; }
+      });
+      svg.appendChild(g);
+    };
+    L.forEach((c, i) => node(40, y(i), c, 'L', i));
+    R.forEach((c, i) => node(W - 40, y(i), c, 'R', i));
+  },
+};
+$('#taskClose').addEventListener('click', closeTask);
+
+// ================= Рисование =================
+const ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); VW = innerWidth; VH = innerHeight; cv.width = VW * DPR; cv.height = VH * DPR; ZOOM = clamp(Math.min(VW, VH) / 720, 0.62, 1.15); }
+addEventListener('resize', resize); resize();
+const stars = Array.from({ length: 220 }, () => ({ x: Math.random() * WW * 1.4 - WW * 0.2, y: Math.random() * WH * 1.4 - WH * 0.2, r: Math.random() * 1.6 + 0.3, a: Math.random() }));
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = clamp(Math.round(r * k), 0, 255); g = clamp(Math.round(g * k), 0, 255); b = clamp(Math.round(b * k), 0, 255); return `rgb(${r},${g},${b})`; }
+
+// робот: квадратное тело, экран-лицо с глазами, антенна, ножки
+function drawBot(c, x, y, col, dir, walk, alpha = 1, opt = {}) {
+  c.save(); c.globalAlpha = alpha; c.translate(x, y);
+  const hex = COLORS[col][1], bob = opt.idle ? 0 : Math.abs(Math.sin(walk / 14)) * 3;
+  if (!opt.ghost) { c.fillStyle = '#0006'; c.beginPath(); c.ellipse(0, 16, 18, 6, 0, 0, Math.PI * 2); c.fill(); }
+  // ножки
+  if (!opt.ghost) {
+    const s = Math.sin(walk / 14) * 5;
+    c.fillStyle = shade(hex, 0.55);
+    rr(c, -13 + s * 0.3, 6, 10, 12, 4); c.fill(); rr(c, 3 - s * 0.3, 6, 10, 12, 4); c.fill();
+  }
+  c.translate(0, -bob);
+  // антенна
+  c.strokeStyle = shade(hex, 0.6); c.lineWidth = 3; c.beginPath(); c.moveTo(0, -24); c.lineTo(dir * 4, -36); c.stroke();
+  c.fillStyle = opt.spyMark ? '#ff5a66' : shade(hex, 1.35); c.beginPath(); c.arc(dir * 4, -38, 5, 0, Math.PI * 2); c.fill();
+  // тело
+  const g = c.createLinearGradient(-20, -26, 20, 14); g.addColorStop(0, shade(hex, 1.25)); g.addColorStop(1, shade(hex, 0.8));
+  c.fillStyle = g; rr(c, -20, -26, 40, 36, 12); c.fill();
+  c.strokeStyle = shade(hex, 0.45); c.lineWidth = 2.5; c.stroke();
+  if (opt.ghost) { c.fillStyle = g; c.beginPath(); c.moveTo(-20, 4); for (let i = 0; i <= 4; i++) c.lineTo(-20 + i * 10, 14 + (i % 2) * 6 + Math.sin(walk / 10 + i) * 2); c.lineTo(20, 4); c.fill(); }
+  // экран
+  c.fillStyle = '#0d1226'; rr(c, -14 + dir * 2, -20, 28, 17, 7); c.fill();
+  c.fillStyle = opt.dead ? '#ff5a66' : '#7ef0ff';
+  if (opt.dead) { c.strokeStyle = '#ff5a66'; c.lineWidth = 2.5; for (const ex of [-6, 6]) { c.beginPath(); c.moveTo(ex - 3 + dir * 2, -15); c.lineTo(ex + 3 + dir * 2, -9); c.moveTo(ex + 3 + dir * 2, -15); c.lineTo(ex - 3 + dir * 2, -9); c.stroke(); } }
+  else { const blink = (Math.floor((walk + (opt.seed || 0)) / 3) % 97) === 0; for (const ex of [-5, 7]) { c.beginPath(); c.ellipse(ex + dir * 3, -12, 3, blink ? 0.6 : 4, 0, 0, Math.PI * 2); c.fill(); } }
+  // панелька на груди
+  c.fillStyle = shade(hex, 0.6); rr(c, -6, -1, 12, 6, 2); c.fill();
+  c.restore();
+}
+function drawBody(c, b, col, t) {
+  c.save(); c.translate(b.x, b.y);
+  c.fillStyle = '#0007'; c.beginPath(); c.ellipse(0, 10, 28, 9, 0, 0, Math.PI * 2); c.fill();
+  c.rotate(Math.PI / 2 * 0.92);
+  drawBot(c, 0, 0, col, 1, 0, 1, { dead: true, idle: true });
+  c.restore();
+  // искры
+  c.save();
+  for (let i = 0; i < 3; i++) { const k = (t * 1.3 + i / 3) % 1; c.globalAlpha = 1 - k; c.fillStyle = i % 2 ? '#ffcf4a' : '#9aa0b8'; c.beginPath(); c.arc(b.x + Math.sin(i * 7 + t) * 8, b.y - 20 - k * 40, 3 + k * 5, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+}
+function drawMap(c, t, p) {
+  // стены (толстая обводка) и полы
+  c.fillStyle = '#3a3f5e'; for (const r of RECTS) { rr(c, r.x - 16, r.y - 16, r.w + 32, r.h + 32, 14); c.fill(); }
+  c.fillStyle = '#1d2033'; for (const r of RECTS) { rr(c, r.x - 6, r.y - 6, r.w + 12, r.h + 12, 10); c.fill(); }
+  for (const r of CORR) { c.fillStyle = '#323752'; c.fillRect(r.x, r.y, r.w, r.h); }
+  for (const r of ROOMS) {
+    c.fillStyle = shade(r.c, 1.5); c.fillRect(r.x, r.y, r.w, r.h);
+    c.strokeStyle = '#ffffff08'; c.lineWidth = 1;
+    c.beginPath(); for (let x = r.x; x <= r.x + r.w; x += 50) { c.moveTo(x, r.y); c.lineTo(x, r.y + r.h); } for (let y = r.y; y <= r.y + r.h; y += 50) { c.moveTo(r.x, y); c.lineTo(r.x + r.w, y); } c.stroke();
+  }
+  for (const r of CORR) { c.fillStyle = '#ffffff07'; for (let i = 0; i < Math.max(r.w, r.h); i += 40) { if (r.w > r.h) c.fillRect(r.x + i, r.y + r.h / 2 - 2, 20, 4); else c.fillRect(r.x + r.w / 2 - 2, r.y + i, 4, 20); } }
+  c.font = '800 22px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffffff22';
+  for (const r of ROOMS) c.fillText(r.n.toUpperCase(), r.x + r.w / 2, r.y + 34);
+  // декор комнат
+  deco(c, t);
+  // стол с кнопкой
+  c.fillStyle = '#4b5378'; c.beginPath(); c.arc(TABLE.x, TABLE.y, TABLE.r, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#5d6690'; c.beginPath(); c.arc(TABLE.x, TABLE.y, TABLE.r - 10, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#9a1c2a'; c.beginPath(); c.arc(BTN.x, BTN.y + 4, 26, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#ff3b4e'; c.beginPath(); c.arc(BTN.x, BTN.y, 24, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#fff8'; c.beginPath(); c.ellipse(BTN.x - 7, BTN.y - 8, 8, 4, -0.5, 0, Math.PI * 2); c.fill();
+  // пульты
+  for (const s of ST) {
+    const mine = p && !p.spy && p.tasks.includes(s.id) && !p.done.has(s.id);
+    c.fillStyle = '#11142a'; rr(c, s.x - 24, s.y - 22, 48, 34, 8); c.fill();
+    c.fillStyle = mine ? '#ffcf4a' : '#58627f'; rr(c, s.x - 18, s.y - 17, 36, 18, 5); c.fill();
+    c.fillStyle = '#0006'; for (let i = 0; i < 3; i++) c.fillRect(s.x - 14 + i * 11, s.y + 4, 6, 4);
+    if (mine) {
+      c.strokeStyle = `rgba(255,207,74,${0.5 + Math.sin(t * 5) * 0.3})`; c.lineWidth = 3; rr(c, s.x - 28, s.y - 26, 56, 42, 10); c.stroke();
+      c.fillStyle = '#ffcf4a'; c.font = '900 22px system-ui'; c.fillText('!', s.x, s.y - 34 - Math.abs(Math.sin(t * 4)) * 6);
+    }
+  }
+}
+function deco(c, t) {
+  // двигатели: турбины
+  for (const [x, y] of [[120, 470], [250, 300]]) { c.save(); c.translate(x, y); c.fillStyle = '#18142a'; c.beginPath(); c.arc(0, 0, 42, 0, Math.PI * 2); c.fill(); c.rotate(t * 3); c.fillStyle = '#ff9f4a55'; for (let i = 0; i < 6; i++) { c.rotate(Math.PI / 3); c.fillRect(-4, 6, 8, 30); } c.restore(); }
+  // оранжерея: грядки
+  for (let i = 0; i < 3; i++) { c.fillStyle = '#3b2a1c'; rr(c, 1760 + i * 120, 330, 90, 150, 10); c.fill(); c.fillStyle = '#4be08a'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(1785 + i * 120 + (k % 2) * 40, 355 + k * 26, 10, 0, Math.PI * 2); c.fill(); } }
+  // реактор: ядро
+  c.save(); const pulse = 0.6 + Math.sin(t * 3) * 0.2; const rg = c.createRadialGradient(250, 1200, 5, 250, 1200, 80); rg.addColorStop(0, `rgba(110,231,255,${pulse})`); rg.addColorStop(1, 'rgba(110,231,255,0)'); c.fillStyle = rg; c.beginPath(); c.arc(250, 1200, 80, 0, Math.PI * 2); c.fill(); c.fillStyle = '#6ee7ff'; c.beginPath(); c.arc(250, 1200, 22, 0, Math.PI * 2); c.fill(); c.restore();
+  // склад: ящики
+  for (const [x, y] of [[1150, 1250], [1200, 1300], [1300, 1180], [1100, 1350]]) { c.fillStyle = '#7a5a34'; c.fillRect(x - 25, y - 25, 50, 50); c.strokeStyle = '#4e3820'; c.lineWidth = 4; c.strokeRect(x - 25, y - 25, 50, 50); c.beginPath(); c.moveTo(x - 25, y - 25); c.lineTo(x + 25, y + 25); c.stroke(); }
+  // медотсек: кровати
+  for (const y of [760, 940]) { c.fillStyle = '#cfd8e8'; rr(c, 640, y - 20, 90, 40, 8); c.fill(); c.fillStyle = '#6ee7ff'; rr(c, 640, y - 20, 26, 40, 8); c.fill(); }
+  // мостик: большое окно
+  c.fillStyle = '#0a1630'; rr(c, 2720, 600, 24, 300, 8); c.fill(); c.fillStyle = '#6ee7ff33'; rr(c, 2724, 610, 16, 280, 6); c.fill();
+  // связь: экраны
+  for (let i = 0; i < 3; i++) { c.fillStyle = '#0d1226'; c.fillRect(1800 + i * 110, 1180, 80, 50); c.fillStyle = `rgba(75,224,138,${0.4 + Math.sin(t * 2 + i) * 0.2})`; c.fillRect(1806 + i * 110, 1186, 68, 38); }
+  // лаборатория: колбы
+  for (let i = 0; i < 4; i++) { c.fillStyle = ['#b98cff', '#4be08a', '#ff9ec2', '#6ee7ff'][i]; c.beginPath(); c.arc(600 + i * 45, 1310, 14, 0, Math.PI * 2); c.fill(); c.fillRect(596 + i * 45, 1280, 8, 20); }
+}
+function camera() {
+  const p = me();
+  return p ? { x: p.x, y: p.y } : { x: TABLE.x, y: TABLE.y };
+}
+function draw(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#070816'); bg.addColorStop(1, '#0e0b22');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, VW, VH);
+  const cam = G ? camera() : { x: 1300 + Math.sin(t / 9) * 600, y: 780 + Math.cos(t / 11) * 300 };
+  const z = G ? ZOOM : ZOOM * 0.8;
+  // звёзды с параллаксом
+  for (const s of stars) {
+    const sx = (s.x - cam.x * 0.3) % (VW + 200), sy = (s.y - cam.y * 0.3) % (VH + 200);
+    ctx.globalAlpha = 0.4 + Math.sin(t * 2 + s.a * 10) * 0.3; ctx.fillStyle = '#fff';
+    ctx.fillRect((sx + VW + 200) % (VW + 200) - 100, (sy + VH + 200) % (VH + 200) - 100, s.r, s.r);
+  }
+  ctx.globalAlpha = 1;
+  ctx.save();
+  ctx.translate(VW / 2, VH / 2); ctx.scale(z, z); ctx.translate(-cam.x, -cam.y);
+  const p = G ? me() : null;
+  drawMap(ctx, t, p);
+  if (G) {
+    const ghostView = p && !p.alive, R = p ? (p.spy ? SPY_VISION : VISION) : 99999;
+    const visible = (o) => !p || ghostView || dist(p, o) < R + 30;
+    for (const b of G.bodies) if (visible(b)) { const bp = byId(b.id); if (bp) drawBody(ctx, b, bp.color, t); }
+    const list = G.players.filter((q) => (q.alive || (ghostView && G.phase === 'play') || q === p) && (q === p || visible(q))).sort((a, b) => a.y - b.y);
+    for (const q of list) {
+      const ghost = !q.alive;
+      if (ghost && q !== p && !ghostView) continue;
+      const spyMark = p && p.spy && q.spy;
+      drawBot(ctx, q.x, q.y, q.color, q.dir || 1, q.walk, ghost ? 0.45 : 1, { ghost, spyMark, seed: q.color * 31 });
+      ctx.font = '800 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#000a'; ctx.fillText(q.name, q.x + 1, q.y - 51);
+      ctx.fillStyle = spyMark ? '#ff7a84' : q === p ? '#fff' : '#e3e2f5'; ctx.fillText(q.name, q.x, q.y - 52);
+    }
+  }
+  ctx.restore();
+  // темнота за пределами обзора
+  if (G && p && p.alive && G.phase === 'play') {
+    const R = (p.spy ? SPY_VISION : VISION) * ZOOM, cx = VW / 2, cy = VH / 2;
+    const g = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
+    g.addColorStop(0, 'rgba(4,5,14,0)'); g.addColorStop(1, 'rgba(4,5,14,0.93)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  }
+  // стрелки к заданиям
+  if (G && p && !p.spy && G.phase === 'play') {
+    for (const id of p.tasks) {
+      if (p.done.has(id)) continue;
+      const s = ST[id], sx = VW / 2 + (s.x - p.x) * ZOOM, sy = VH / 2 + (s.y - p.y) * ZOOM;
+      if (sx > 40 && sx < VW - 40 && sy > 40 && sy < VH - 40) continue;
+      const a = Math.atan2(sy - VH / 2, sx - VW / 2), rx = VW / 2 - 50, ry = VH / 2 - 50;
+      const k = Math.min(rx / Math.abs(Math.cos(a) || 1e-6), ry / Math.abs(Math.sin(a) || 1e-6));
+      ctx.save(); ctx.translate(VW / 2 + Math.cos(a) * k, VH / 2 + Math.sin(a) * k); ctx.rotate(a);
+      ctx.fillStyle = '#ffcf4acc'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+  // джойстик
+  if (G && stick) {
+    ctx.strokeStyle = '#ffffff40'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(stick.ox, stick.oy, 50, 0, Math.PI * 2); ctx.stroke();
+    const dx = stick.x - stick.ox, dy = stick.y - stick.oy, d = Math.hypot(dx, dy), k = d > 50 ? 50 / d : 1;
+    ctx.fillStyle = '#ffffff55'; ctx.beginPath(); ctx.arc(stick.ox + dx * k, stick.oy + dy * k, 22, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function faceCanvas(el, col, opt = {}) {
+  const c = el.getContext('2d'); c.clearRect(0, 0, el.width, el.height);
+  c.save(); c.translate(el.width / 2, el.height / 2 + 30); c.scale(3.2, 3.2);
+  drawBot(c, 0, 0, col, 1, 0, 1, { idle: true, ...opt }); c.restore();
+}
+
+// ================= Экраны и интерфейс =================
+const SCREENS = ['sMenu', 'sBots', 'sOnline', 'sLobby', 'sHelp', 'sIntro', 'sMeet', 'sEject', 'sOver', 'sPause'];
+function show(id) { for (const s of SCREENS) $('#' + s).hidden = s !== id; }
+function toast(text, ms = 2500) { const t = $('#toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms); }
+function seg(el, vals, cur, onPick, disabled) {
+  el.innerHTML = vals.map((v) => `<button type="button" data-v="${v}" class="${v === cur ? 'on' : ''}" ${disabled && disabled(v) ? 'disabled' : ''}>${v}</button>`).join('');
+  el.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; SFX.click(); onPick(+b.dataset.v); };
+}
+// меню
+$('#inName').value = myName;
+$('#inName').addEventListener('input', (e) => { myName = cleanName(e.target.value) || 'Игрок'; store.set('shpion-name', myName); });
+function renderColors() {
+  $('#colorPick').innerHTML = COLORS.map((c, i) => `<button type="button" data-c="${i}" title="${c[0]}" style="background:${c[1]}" class="${i === myColor ? 'on' : ''}"></button>`).join('');
+  faceCanvas($('#menuFace'), myColor);
+}
+$('#colorPick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; myColor = +b.dataset.c; store.set('shpion-color', myColor); SFX.click(); renderColors(); });
+renderColors();
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { SFX.click(); show('sMenu'); }));
+$('#goHelp').addEventListener('click', () => { SFX.click(); show('sHelp'); });
+let botCfg = { total: 8, spies: 1, role: 'rand' };
+function renderBotCfg() {
+  seg($('#segTotal'), [4, 5, 6, 7, 8, 9, 10], botCfg.total, (v) => { botCfg.total = v; if (botCfg.spies > maxSpies(v)) botCfg.spies = maxSpies(v); renderBotCfg(); });
+  seg($('#segSpies'), [1, 2, 3], botCfg.spies, (v) => { botCfg.spies = v; renderBotCfg(); }, (v) => v > maxSpies(botCfg.total));
+}
+const maxSpies = (n) => (n <= 5 ? 1 : n <= 8 ? 2 : 3);
+$('#segRole').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; botCfg.role = b.dataset.v; $('#segRole').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); SFX.click(); });
+$('#goBots').addEventListener('click', () => { ac(); SFX.click(); renderBotCfg(); show('sBots'); });
+$('#startBots').addEventListener('click', () => {
+  ac(); MODE = 'off'; ME = 'me';
+  G = makeGame(buildRoster([{ id: ME, name: myName, color: myColor }], botCfg.total, botCfg.spies, botCfg.role));
+  enterGame();
+});
+$('#goOnline').addEventListener('click', () => { ac(); SFX.click(); $('#onErr').textContent = ''; if (MODE === 'off') ME = uid(); show('sOnline'); renderRooms(); watchRooms(); });
+$('#createRoom').addEventListener('click', () => { SFX.click(); createRoom(); });
+$('#joinCode').addEventListener('click', () => { SFX.click(); joinRoom($('#inCode').value); });
+$('#inCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') joinRoom($('#inCode').value); });
+$('#rooms').addEventListener('click', (e) => { const b = e.target.closest('[data-join]'); if (b) { SFX.click(); joinRoom(b.dataset.join); } });
+// лобби
+function showLobby() { show('sLobby'); renderLobby(); }
+function renderLobby() {
+  if (!LB) return;
+  $('#lbCode').textContent = LB.code;
+  $('#lbPlayers').innerHTML = LB.players.map((p) => `<div class="item"><span class="dot" style="background:${COLORS[p.color] ? COLORS[p.color][1] : '#888'}"></span><b>${esc(p.name)}${p.id === ME ? ' (ты)' : ''}</b><small>${p.id === LB.host ? '👑 хозяин' : 'игрок'}</small></div>`).join('')
+    + (LB.total > LB.players.length ? `<div class="muted">+ ${LB.total - LB.players.length} бот(ов) займут свободные места</div>` : '');
+  const host = MODE === 'host';
+  $('#lbHost').hidden = !host; $('#lbWait').hidden = host;
+  if (host) {
+    const n = LB.players.length;
+    seg($('#lbTotal'), [4, 5, 6, 7, 8, 9, 10], LB.total, (v) => { LB.total = v; if (LB.spies > maxSpies(v)) LB.spies = maxSpies(v); renderLobby(); sendLobby(); }, (v) => v < n);
+    seg($('#lbSpies'), [1, 2, 3], LB.spies, (v) => { LB.spies = v; renderLobby(); sendLobby(); }, (v) => v > maxSpies(Math.max(LB.total, n)));
+  }
+}
+$('#lbStart').addEventListener('click', () => { SFX.click(); hostStart(); });
+$('#lbLeave').addEventListener('click', () => { SFX.click(); quitOnline(); show('sOnline'); renderRooms(); watchRooms(); });
+// пауза
+function togglePause() {
+  if ($('#sPause').hidden) { $('#pauseNote').textContent = MODE === 'off' ? 'Игра на паузе.' : 'Онлайн-игра не останавливается, пока ты в меню.'; $('#sPause').hidden = false; }
+  else $('#sPause').hidden = true;
+}
+$('#bPause').addEventListener('click', () => { SFX.click(); togglePause(); });
+$('#pauseGo').addEventListener('click', () => { $('#sPause').hidden = true; });
+$('#pauseQuit').addEventListener('click', () => { $('#sPause').hidden = true; if (MODE === 'off') { G = null; leaveGameUI(); show('sMenu'); } else quitOnline(); });
+$('#bSound').addEventListener('click', () => { muted = !muted; store.set('shpion-muted', muted ? '1' : '0'); $('#bSound').textContent = muted ? '🔇' : '🔊'; });
+$('#bSound').textContent = muted ? '🔇' : '🔊';
+// конец
+$('#overAgain').addEventListener('click', () => {
+  SFX.click();
+  if (MODE === 'off') { G = makeGame(buildRoster([{ id: ME, name: myName, color: myColor }], botCfg.total, botCfg.spies, botCfg.role)); enterGame(); }
+  else if (MODE === 'host') hostBackToLobby();
+});
+$('#overMenu').addEventListener('click', () => { SFX.click(); if (MODE === 'off') { G = null; leaveGameUI(); show('sMenu'); } else quitOnline(); });
+
+// собрание
+let meetSig = '', chatSig = '';
+$('#voters').addEventListener('click', (e) => { const b = e.target.closest('[data-vote]'); if (!b || b.disabled) return; SFX.vote(); act('vote', b.dataset.vote); });
+$('#bSkip').addEventListener('click', () => { SFX.vote(); act('vote', 'skip'); });
+function sendChat() { const i = $('#chatIn'); const v = i.value.trim(); if (!v) return; i.value = ''; act('chat', v); }
+$('#chatSend').addEventListener('click', sendChat);
+$('#chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); e.stopPropagation(); });
+function renderMeeting() {
+  const M = G.meeting; if (!M) return;
+  const p = me(), voted = p && M.v[ME] !== undefined, canVote = p && p.alive && !voted;
+  $('#meetTimer').textContent = Math.max(0, Math.ceil(G.end - G.t));
+  const caller = byId(M.c);
+  $('#meetTitle').textContent = M.b ? '📢 Найдено тело!' : '🚨 Экстренное собрание';
+  $('#meetSub').textContent = (M.b ? `${caller ? caller.name : '?'} нашёл отключённого робота ${pname(M.b)} ${where(M.r || 'Коридор')}.` : `${caller ? caller.name : '?'} созвал собрание.`) + (p && !p.alive ? ' Ты призрак — смотри, но не голосуй.' : ' Обсудите и проголосуйте.');
+  const sig = JSON.stringify([M.v, G.players.map((q) => q.alive), canVote]);
+  if (sig !== meetSig) {
+    meetSig = sig;
+    $('#voters').innerHTML = G.players.map((q) => `<button class="vp ${q.alive ? '' : 'dead'} ${q.id === ME ? 'me' : ''} ${M.v[ME] === q.id ? 'sel' : ''}" data-vote="${esc(q.id)}" type="button" ${canVote && q.alive && q.id !== ME ? '' : 'disabled'}><span class="dot" style="background:${COLORS[q.color][1]}"></span><b>${esc(q.name)}${p && p.spy && q.spy ? ' 🕵️' : ''}</b>${q.alive ? (M.v[q.id] !== undefined ? '<em>✓ голос</em>' : '') : '<em style="color:var(--red)">✕</em>'}</button>`).join('');
+    $('#bSkip').disabled = !canVote;
+    $('#bSkip').textContent = M.v[ME] === 'skip' ? '⏭ Ты пропустил голосование' : '⏭ Пропустить голосование';
+  }
+  const csig = M.ch.length + ':' + (M.ch.length ? M.ch[M.ch.length - 1][1] : '');
+  if (csig !== chatSig) {
+    chatSig = csig;
+    const box = $('#chat');
+    box.innerHTML = '<div class="sys">Пиши, кого подозреваешь — боты читают чат.</div>' + M.ch.map(([id, text]) => { const q = byId(id); return `<div><b style="color:${q ? nameCol(q.color) : '#fff'}">${esc(q ? q.name : '?')}:</b> ${esc(text)}</div>`; }).join('');
+    box.scrollTop = box.scrollHeight;
+    if (M.ch.length) tone(700, 0.04, 'sine', 0.04);
+  }
+  $('#chatIn').disabled = !(p && p.alive);
+}
+
+// --- игровой HUD ---
+function enterGame() {
+  closeTask(); $('#sPause').hidden = true;
+  $('#hud').hidden = false; show('sIntro');
+  lastPhase = null; lastAlive = true; meetSig = chatSig = '';
+}
+function leaveGameUI() { closeTask(); $('#hud').hidden = true; $('#sPause').hidden = true; for (const s of ['sIntro', 'sMeet', 'sEject', 'sOver']) $('#' + s).hidden = true; }
+let lastPhase = null, lastAlive = true, hudSig = '';
+const TOUCH = matchMedia('(hover: none)').matches;
+if (innerWidth < 560) $('#tasks').classList.add('fold');
+$('#tasks').addEventListener('click', () => $('#tasks').classList.toggle('fold'));
+function syncUI() {
+  const p = me(); if (!p) return;
+  if (G.phase !== lastPhase) {
+    const prev = lastPhase; lastPhase = G.phase;
+    if (G.phase !== 'play') closeTask();
+    if (G.phase === 'intro') {
+      show('sIntro'); SFX.reveal();
+      const mates = G.players.filter((q) => q.spy && q !== p).map((q) => q.name);
+      $('#introRole').textContent = p.spy ? 'ШПИОН' : 'ЭКИПАЖ'; $('#introRole').className = 'big ' + (p.spy ? 'spy' : 'crew');
+      const nSpy = G.players.filter((q) => q.spy).length;
+      $('#introText').textContent = p.spy ? `Отключай роботов, когда никто не видит, и не попадись. ${mates.length ? 'Напарник: ' + mates.join(', ') + '.' : ''}` : `Среди ${G.players.length} роботов ${nSpy === 1 ? 'прячется 1 шпион' : `прячутся ${nSpy} шпиона`}. Делай задания и следи за остальными.`;
+      faceCanvas($('#introFace'), p.color, { spyMark: p.spy });
+    } else if (G.phase === 'play') { show(null); if (prev === 'intro') toast(p.spy ? (TOUCH ? 'Ты шпион. Кнопка ⚡ — отключить робота рядом' : 'Ты шпион. Q — отключить робота рядом') : 'Делай задания — подходи к пультам с «!»'); }
+    else if (G.phase === 'meeting') { show('sMeet'); SFX.alarm(); meetSig = chatSig = ''; $('#chatIn').value = ''; }
+    else if (G.phase === 'eject') {
+      show('sEject'); SFX.eject();
+      const E = G.eject, q = E && E.id ? byId(E.id) : null;
+      if (q) { faceCanvas($('#ejectFace'), q.color, { dead: false }); $('#ejectTitle').textContent = `${q.name} ${E.spy ? 'был шпионом!' : 'не был шпионом.'}`; }
+      else { $('#ejectFace').getContext('2d').clearRect(0, 0, 240, 240); $('#ejectTitle').textContent = E && E.tie ? 'Ничья — никого не выгнали' : 'Никого не выгнали'; }
+      $('#ejectText').textContent = E ? `Осталось шпионов: ${E.left}` : '';
+    } else if (G.phase === 'over') {
+      show('sOver');
+      const win = G.win && ((G.win.w === 'spy') === p.spy);
+      win ? SFX.win() : SFX.lose();
+      $('#overTitle').textContent = G.win && G.win.w === 'spy' ? '🕵️ Победа шпионов' : '🛰️ Победа экипажа';
+      $('#overTitle').className = 'big ' + (G.win && G.win.w === 'spy' ? 'spy' : 'crew');
+      $('#overWhy').textContent = (G.win ? G.win.why : '') + (win ? ' Ты победил!' : ' Ты проиграл.');
+      $('#overList').innerHTML = G.players.map((q) => `<div class="item"><span class="dot" style="background:${COLORS[q.color][1]}"></span><b>${esc(q.name)}${q.id === ME ? ' (ты)' : ''}</b><small>${q.spy ? '🕵️ шпион' : 'экипаж'} · ${q.alive ? 'жив' : 'отключён'}</small></div>`).join('');
+      $('#overAgain').hidden = MODE === 'client';
+      $('#overAgain').textContent = MODE === 'host' ? '🔁 В комнату' : '🔁 Ещё раз';
+      if (MODE === 'client') $('#overWhy').textContent += ' Ждём, когда хозяин вернёт всех в комнату.';
+    }
+  }
+  if (lastAlive && !p.alive && G.phase === 'play') { SFX.kill(); toast('Тебя отключили! Теперь ты призрак — доделай задания.', 3500); }
+  if (p.alive !== lastAlive) lastAlive = p.alive;
+  if (G.phase === 'meeting') renderMeeting();
+  // HUD
+  $('#bar i').style.width = (G.tt ? (G.td / G.tt) * 100 : 0) + '%';
+  const tsig = [...p.done].join(',') + p.spy + p.alive;
+  if (tsig !== hudSig) {
+    hudSig = tsig;
+    $('#tasks').innerHTML = (p.spy ? '<div class="h" style="color:var(--red)">🕵️ Ты шпион — притворяйся</div>' : `<div class="h">${p.alive ? 'Твои задания' : '👻 Призрак: доделай задания'}</div>`) + p.tasks.map((id) => `<div class="${p.done.has(id) ? 'd' : ''}">${p.done.has(id) ? '✓' : '•'} ${ST[id].room}: ${ST[id].n}</div>`).join('');
+  }
+  $('#roomTag').textContent = roomAt(p.x, p.y);
+  const u = nearUse(), body = nearBody(), kt = killTarget();
+  $('#bUse').disabled = !u; $('#bUse').classList.toggle('hot', !!u);
+  $('#bUse').querySelector('b').textContent = u && u.k === 'button' ? 'Собрание' : 'Действие';
+  $('#bReport').disabled = !body; $('#bReport').classList.toggle('hot', !!body);
+  $('#bReport').hidden = !p.alive;
+  $('#bKill').hidden = !(p.spy && p.alive);
+  if (p.spy && p.alive) { const cd = Math.ceil(p.kc - G.t); $('#bKill').disabled = !kt || cd > 0; $('#bKill').querySelector('i').textContent = cd > 0 && G.phase === 'play' ? cd : ''; }
+}
+
+// ================= Главный цикл =================
+let lastT = performance.now(), lastStep = performance.now();
+function step(now) {
+  // онлайн время идёт по-настоящему даже при редких кадрах (фоновая вкладка), шагами по 50 мс
+  let left = Math.min(MODE === 'off' ? 0.1 : 1.2, (now - lastT) / 1000); lastT = now; lastStep = now;
+  while (G && left > 0) {
+    const dt = Math.min(0.05, left); left -= dt;
+    const paused = MODE === 'off' && !$('#sPause').hidden;
+    if (paused) break;
+    G.t += dt;
+    localMove(dt);
+    if (MODE === 'client') clientInterp(); else hostTick(dt);
+  }
+  if (G) syncUI();
+}
+function frame(now) {
+  step(now);
+  draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+// в фоновой вкладке хозяин комнаты продолжает считать игру
+setInterval(() => { const now = performance.now(); if (now - lastStep > 150 && G && MODE === 'host') step(now); }, 100);
+addEventListener('beforeunload', () => { if (MODE !== 'off' && ROOM) { NET.send(ROOM, MODE === 'host' ? { t: 'close' } : { t: 'leave', id: ME }); } });
+
+// отладка для проверки
+window.__shpion = {
+  get G() { return G; }, ME: () => ME, applyAction, ST, findPath, canStand, NET, act,
+  sim(sec) { for (let i = 0; i < sec * 20 && G; i++) { G.t += 0.05; localMove(0.05); if (MODE === 'client') clientInterp(); else hostTick(0.05); if (G) syncUI(); } },
+};
+</script>
+</body>
+</html>
