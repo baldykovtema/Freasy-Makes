@@ -1,3 +1,6 @@
 [functions.payment-webhook]
 # Вебхук вызывает платёжный сервис без JWT, подлинность проверяется подписью в самой функции.
 verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false
